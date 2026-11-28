@@ -28,7 +28,7 @@
 
     /* ---------- 卡片 ---------- */
     section{background:#fff;border-radius:22px;border:1px solid #e6e9f2;box-shadow:0 1px 2px rgba(20,26,46,.04),0 12px 32px rgba(20,26,46,.08);padding:28px;margin-bottom:22px}
-    section.plan,#cmpSec{scroll-margin-top:76px}
+    section.plan,#cmpSec,#rulesSec{scroll-margin-top:76px}
     @keyframes planIn{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
     @keyframes planGlow{0%{box-shadow:0 0 0 0 rgba(232,163,61,.7),0 12px 32px rgba(20,26,46,.08)}60%{box-shadow:0 0 0 10px rgba(232,163,61,.25),0 12px 32px rgba(20,26,46,.08)}100%{box-shadow:0 0 0 16px rgba(232,163,61,0),0 12px 32px rgba(20,26,46,.08)}}
     section.plan.fresh{animation:planIn .5s ease-out,planGlow 1.8s ease-out}
@@ -114,13 +114,18 @@
     .offer{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin:0;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 16px;transition:.15s}
     label.offer{cursor:pointer}
     label.offer:hover{border-color:var(--gold);background:#fff8ec}
-    .offer.on,.offer.sub{background:#fff8ec;border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}
+    .offer.on{background:#fff8ec;border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}
     .offer input[type=checkbox]{width:18px;height:18px;margin:0;flex:none;accent-color:var(--gold-d)}
     .offer .ot{flex:1 1 200px;min-width:0}
     .offer .ot b{display:block;font-size:14.5px;font-weight:700;color:var(--navy)}
     .offer .ot small{display:block;font-size:12px;font-weight:400;color:var(--mut);margin-top:2px;line-height:1.5}
     .offer .oc{flex:1 1 260px;max-width:420px}
+    /* 預繳保費的設定框：白底虛線、向右縮入，屬於上一行的附屬設定，不搶優惠事項的目光 */
+    .offer.sub{background:#fff;border:1px dashed #d5dbe8;box-shadow:none;margin-left:34px;padding:12px 14px}
     .offer.sub .grid{flex:1 1 100%}
+    /* 勾選預繳保費時，設定框由上而下展開淡入 */
+    @keyframes subIn{from{opacity:0;max-height:0;padding-top:0;padding-bottom:0;margin-top:-10px;transform:translateY(-6px)}to{opacity:1;max-height:260px;transform:none}}
+    .offer.sub.pop{animation:subIn .4s cubic-bezier(.2,.8,.2,1);overflow:hidden}
 
     /* ---------- KPI ---------- */
     .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:0 0 12px}
@@ -143,12 +148,13 @@
     .nt.wr{background:#fdeeee;color:#8a2a25}
 
     /* ---------- 優惠明細表 ---------- */
-    .bd{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:20px 0;box-shadow:0 4px 14px rgba(20,26,46,.05)}
+    .bd{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:0 0 20px;box-shadow:0 4px 14px rgba(20,26,46,.05)}
     .bd-h{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;padding:12px 14px 12px 18px}
     .bdt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-    .bdt th{background:var(--navy);color:#e9edf6;font-size:12.5px;font-weight:700;letter-spacing:1.5px;padding:10px;text-align:center}
+    .bdt th{background:var(--navy);color:#e9edf6;font-size:15px;font-weight:700;letter-spacing:1.5px;padding:12px 10px;text-align:center}
     .bdt th:first-child{text-align:left;padding-left:18px}
-    .bdt th:last-child{text-align:right;padding-right:18px;color:var(--gold2)}
+    /* 「優惠金額」欄：與每年實繳保費的「實繳保費」欄同款（表頭深藍底金字加金色底線，內容淡金底粗字） */
+    .bdt th:last-child{text-align:right;padding-right:18px;background:var(--navy2);color:var(--gold2);font-size:15.5px;box-shadow:inset 0 -3px 0 var(--gold)}
     .bdt td{padding:13px 10px;border-bottom:1px solid var(--line);vertical-align:middle;transition:background .15s}
     .bdt td:first-child{padding-left:18px}
     .bdt td:last-child{padding-right:18px}
@@ -158,13 +164,15 @@
     .bdt td.bname{width:45%;font-size:14px;font-weight:600;text-align:left}
     .bdt td.bname::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:10px;vertical-align:1px;background:var(--gold);box-shadow:0 0 0 3px #fdefd3}
     .bdt td.bt{width:30%;text-align:center}
-    .bdt td.bamt{width:25%;text-align:right;white-space:nowrap;font-size:16px;font-weight:800;color:var(--navy)}
+    .bdt td.bamt{width:25%;text-align:right;white-space:nowrap;font-size:16px;font-weight:800;color:var(--navy);background:#fffaf0;border-left:1px solid #f5e6c4}
+    .bdt tbody tr:nth-child(even) td.bamt{background:#fff6e4}
+    .bdt tbody tr:hover td.bamt{background:#fdefd3}
     /* 優惠幅度標籤：金底深啡粗字；總計行為深藍底金字 */
     .btag{display:inline-block;min-width:64px;text-align:center;font-size:13.5px;font-weight:800;color:#7a5312;background:#fdefd3;border:1px solid #f0cd8a;border-radius:99px;padding:4px 14px}
     .bdt tbody tr.btot td{background:#fdf3df;border-top:2px solid var(--gold)}
     .bdt tr.btot td.bname{font-weight:800;color:var(--navy);letter-spacing:1px}
     .bdt tr.btot td.bname::before{background:var(--navy);box-shadow:0 0 0 3px #f3cf8a}
-    .bdt tr.btot td.bamt{color:var(--gold-d);font-size:20px}
+    .bdt tbody tr.btot td.bamt{background:#fdefd3;color:#7a5312;font-size:20px}
     .bdt tr.btot .btag{background:var(--navy);border-color:var(--navy);color:var(--gold2);font-size:14.5px}
 
     .warn{font-size:13px;padding:10px 14px;border-radius:10px;margin-bottom:10px;background:#fdeeee;border-left:4px solid var(--neg);color:#8a2a25}
@@ -172,13 +180,13 @@
 
     /* ---------- 主表格（每年實繳保費／方案比較）：表頭和內容一律置中 ---------- */
     .scroll{overflow:auto;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 14px rgba(20,26,46,.05)}
-    .tbl{border-collapse:separate;border-spacing:0;width:100%;min-width:680px;font-size:14px;font-variant-numeric:tabular-nums}
-    #cmp{min-width:820px}
+    .tbl{border-collapse:separate;border-spacing:0;width:100%;min-width:700px;font-size:14px;font-variant-numeric:tabular-nums}
+    #cmp{min-width:900px}
     .tbl th,.tbl td{padding:12px 14px;text-align:center;vertical-align:middle;line-height:1.7}
-    .tbl th{background:var(--navy);color:#e9edf6;font-weight:700;font-size:13px;letter-spacing:1px;line-height:1.5;white-space:nowrap;border-right:1px solid rgba(255,255,255,.08)}
+    .tbl th{background:var(--navy);color:#e9edf6;font-weight:700;font-size:15px;letter-spacing:1px;line-height:1.5;white-space:nowrap;border-right:1px solid rgba(255,255,255,.08)}
     .tbl th:last-child{border-right:0}
     .tbl th.l,.tbl td.l{text-align:left}
-    .tbl th.y{background:var(--navy2);color:var(--gold2);font-size:14px;box-shadow:inset 0 -3px 0 var(--gold)}
+    .tbl th.y{background:var(--navy2);color:var(--gold2);font-size:15.5px;box-shadow:inset 0 -3px 0 var(--gold)}
     .tbl td{border-bottom:1px solid var(--line);transition:background .15s}
     .tbl tbody tr:last-child td{border-bottom:0}
     .tbl tbody tr:nth-child(even) td{background:#fafbfd}
@@ -206,7 +214,8 @@
     .sumtxt{white-space:pre-wrap;font-size:14px;line-height:1.9}
     summary{cursor:pointer;font-weight:800;font-size:17px;color:var(--navy);letter-spacing:.5px}
     textarea{height:260px;font-family:Menlo,Consolas,monospace;font-size:12px;margin:12px 0;background:var(--soft)}
-    footer{font-size:12px;color:var(--mut);text-align:center;padding:6px 20px 34px}
+    footer{font-size:12px;color:var(--mut);text-align:center;padding:6px 20px 34px;line-height:2}
+    footer a{color:#9aa5b8;text-decoration:underline;text-underline-offset:3px}
     @media(max-width:600px){
       header{padding:24px 18px 92px}
       header h1{font-size:30px;letter-spacing:1px}
@@ -217,8 +226,10 @@
       input.pname{font-size:19px}
       .card b{font-size:18px}
       .tbl th,.tbl td{padding:10px}
+      .tbl th,.bdt th{font-size:14px}
       .th-bar b,.bd-h span,.sumbox .bar b{font-size:15px}
       .offer .oc{max-width:none}
+      .offer.sub{margin-left:14px}
       .nav-l,.nav-x .xl{display:none}
       .chip{padding:8px 12px}
       .nav-x .btn{padding:7px 10px}
@@ -336,8 +347,9 @@
       <div class="scroll"><table id="cmp" class="tbl"></table></div>
     </section>
 
-    <section>
-      <details>
+    <!-- 優惠規則：平時隱藏，按頁底「規則設定」才顯示 -->
+    <section id="rulesSec" style="display:none">
+      <details open>
         <summary>⚙️ 優惠規則（每期更新）</summary>
         <p style="font-size:13px;color:#6c778c">修改或貼上新規則後按「套用」即時生效（只限本次開啟）。要永久更新，請更換 GitHub 同一資料夾內的 <b>rebate.json</b>（保費回贈）、<b>prepay.json</b>（預繳優惠）和 <b>coupon.json</b>（電子保費現金券）。</p>
         <textarea id="rulesTxt" spellcheck="false"></textarea>
@@ -354,7 +366,7 @@
       </details>
     </section>
   </main>
-  <footer>本工具只供參考，優惠以保險公司最新公佈的條款及細則和最終批核為準。</footer>
+  <footer>本工具只供參考，優惠以保險公司最新公佈的條款及細則和最終批核為準。<br><a href="#" id="rulesLink">規則設定</a></footer>
   <div id="pdfWrap"></div>
 
   <script>
@@ -453,6 +465,7 @@
   let SRC = { rebate: '內置', prepay: '內置', coupon: '內置' };
   let cur = 'US$';
   let plans = [];
+  let popSub = -1;   // 剛勾選「預繳保費」的方案編號：重繪時為其設定框加上展開動畫
   const verTxt = () => (R.version || '') + (R.prepay && R.prepay.version ? '＋' + R.prepay.version : '');
 
   function newPlan(o) {
@@ -720,8 +733,9 @@
     if (t.xp) h += ck('data-k="xp"', !!p.xp, '同時繳付定期保費及額外保費', '', '');
     if (canPre) h += ck('data-k="prepay"', !!p.prepay, '預繳保費', '勾選後可選擇預繳保費期及保證年利率', '');
     if (p.prepay && canPre) {
+      // 預繳設定框：樣式低調（白底虛線）；剛勾選時加上展開動畫（pop）
       const sel = prepayOpt(p);
-      h += '<div class="offer sub"><div class="grid"><div><label>預繳保費期</label><select data-i="' + i + '" data-k="preN">' + R.prepay.options.map(o => '<option value="' + o.n + '"' + (o === sel ? ' selected' : '') + '>' + o.n + '年（投保時繳付' + (o.n + 1) + '年保費）</option>').join('') + '</select></div>' +
+      h += '<div class="offer sub' + (popSub === i ? ' pop' : '') + '"><div class="grid"><div><label>預繳保費期</label><select data-i="' + i + '" data-k="preN">' + R.prepay.options.map(o => '<option value="' + o.n + '"' + (o === sel ? ' selected' : '') + '>' + o.n + '年（投保時繳付' + (o.n + 1) + '年保費）</option>').join('') + '</select></div>' +
         f('預繳保證年利率', 'preR', '', '如需更改可直接輸入', true) + '</div></div>';
     }
     // 電子保費現金券：留空 = 自動按最多可用計算；填數字（包括 0）= 以手動金額為準。說明文字和金色標示由 renderRes 更新
@@ -737,7 +751,7 @@
 
   function renderRes(i) {
     const p = plans[i], c = calc(p);
-    // 第三步：計算結果。次序：警告 → 四個重點數字 → 備註（推廣期、加碼提示）→ 明細 → 每年表格 → 摘要
+    // 第三步：計算結果（警告 → 四個重點數字 → 備註）；之後另起一段「明細」放表格和摘要
     let h = stepH('第三步', '計算結果', c.P > 0 ? '更改上方資料會即時更新' : '輸入保費金額後即時顯示');
     c.warns.forEach(w => { h += '<div class="warn">' + w + '</div>'; });
 
@@ -752,6 +766,9 @@
     if (c.period) notes.push(['推廣期', '', c.period.replace(/推廣期/g, '')]);
     c.hints.forEach(x => { if (x.k === 'u') notes.push(['加碼提示', 'up', x.s]); else if (x.k === 'm') notes.push(['留意', 'wr', x.s]); });
     if (notes.length) h += '<div class="notes">' + notes.map(n => '<div><span class="nt ' + n[1] + '">' + n[0] + '</span><span>' + esc(n[2]) + '</span></div>').join('') + '</div>';
+
+    // 與計算結果分開的一段：明細表格及摘要
+    h += stepH('明細', '詳細列表', '逐項優惠及每年繳費，可按右方按鈕複製');
 
     // 優惠明細：固定三欄（名稱靠左、幅度置中、金額靠右），每行對齊
     h += '<div class="bd"><div class="bd-h"><span>優惠明細<i>BREAKDOWN</i></span><button class="btn alt sm" data-act="cpb" data-i="' + i + '">複製明細</button></div><table class="bdt">' +
@@ -934,7 +951,11 @@
       p.ex = []; renderPlans();
     } else if (t.type === 'checkbox') {
       if (k === 'ex') p.ex[+t.dataset.j] = t.checked; else p[k] = t.checked;
+      // 剛勾選預繳保費：設定框以展開動畫出現，完成後移除動畫 class
+      if (k === 'prepay' && t.checked) popSub = +t.dataset.i;
       renderPlans();
+      popSub = -1;
+      setTimeout(() => { document.querySelectorAll('.offer.sub.pop').forEach(el => el.classList.remove('pop')); }, 450);
     }
   });
   $('plans').addEventListener('click', ev => {
@@ -965,6 +986,13 @@
   $('addPlan').addEventListener('click', () => { plans.push(newPlan()); renderPlans(); focusPlan(plans.length - 1); });
   $('cpCmp').addEventListener('click', () => copyCmp($('cpCmp')));
   $('cur').addEventListener('change', () => { cur = $('cur').value; renderPlans(); });
+  // 頁底「規則設定」：顯示或收起優惠規則
+  $('rulesLink').addEventListener('click', ev => {
+    ev.preventDefault();
+    const s = $('rulesSec'), show = s.style.display === 'none';
+    s.style.display = show ? '' : 'none';
+    if (show) goTo(s);
+  });
 
   // ---------- 規則更新 ----------
   function setRules(obj, msg) {
