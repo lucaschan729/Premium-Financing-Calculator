@@ -7,7 +7,7 @@
   <title>保費優惠計算器</title>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <style>
-    :root{--navy:#141a2e;--navy2:#252e4d;--gold:#e8a33d;--gold-d:#c47f22;--gold2:#f3cf8a;--bg:#f1f3f8;--line:#e3e7f0;--text:#1b2233;--mut:#6c778c;--pos:#0a8f5b;--neg:#d6453d;--soft:#f6f8fc}
+    :root{--navy:#141a2e;--navy2:#252e4d;--gold:#e8a33d;--gold-d:#c47f22;--gold2:#f3cf8a;--bg:#f1f3f8;--line:#e3e7f0;--dash:#bcc5d6;--text:#1b2233;--mut:#6c778c;--pos:#0a8f5b;--neg:#d6453d;--soft:#f6f8fc}
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
     body{margin:0;font-family:-apple-system,"PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
 
@@ -23,7 +23,6 @@
     /* 規則版本：一行小字 */
     .metas{display:flex;flex-wrap:wrap;gap:2px 20px;margin-top:14px;font-size:12px;line-height:1.8;color:#c6ccdb}
     .meta i{font-style:normal;font-weight:700;color:#f2c25c;margin-right:6px}
-    .meta em{font-style:normal;color:#8f9ab3}
     main{padding:0 16px 20px;margin-top:-64px;position:relative;z-index:2}
 
     /* ---------- 卡片 ---------- */
@@ -35,7 +34,7 @@
     section.plan.ping{animation:planGlow 1.8s ease-out}
 
     /* ---------- 使用步驟（工具列下方） ---------- */
-    .guide{display:flex;flex-wrap:wrap;gap:8px 8px;align-items:center;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:13px}
+    .guide{display:flex;flex-wrap:wrap;gap:8px 8px;align-items:center;margin-top:18px;padding-top:16px;border-top:2px dashed var(--dash);font-size:13px}
     .guide i{font-style:normal;font-size:12px;font-weight:700;letter-spacing:1px;color:var(--mut);margin-right:4px}
     .guide span{display:inline-flex;align-items:center;gap:7px;font-weight:600;color:var(--navy2)}
     .guide span b{width:20px;height:20px;border-radius:50%;background:var(--navy);color:var(--gold2);font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;flex:none}
@@ -54,11 +53,11 @@
     .th-bar b,.bd-h span,.sumbox .bar b{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:16px;font-weight:800;color:var(--navy);letter-spacing:1px}
     .th-bar b::before,.bd-h span::before,.sumbox .bar b::before{content:"";width:4px;height:17px;border-radius:2px;background:linear-gradient(#eeae48,#c47f22)}
     h2 i,.th-bar b i,.bd-h span i,.sumbox .bar b i{font-style:normal;font-size:10.5px;font-weight:600;letter-spacing:2.5px;color:#9aa5b8}
-    /* 方案內的分步標題 */
-    .step{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:26px 0 14px;padding-top:20px;border-top:1px dashed var(--line)}
-    .step.first{margin-top:0;padding-top:0;border-top:0}
+    /* 方案內的分步標題：橫跨整張卡片的淺色橫帶，左邊有金色粗線，分區更清晰 */
+    .step{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:32px -28px 20px;padding:13px 28px;background:#edf0f7;border-top:1px solid #dce2ee;border-bottom:1px solid #dce2ee;box-shadow:inset 5px 0 0 var(--gold)}
+    .step.first{margin-top:0}
     .step .tag{font-size:11.5px;font-weight:700;letter-spacing:1px;color:var(--gold2);background:var(--navy);padding:3px 11px;border-radius:99px}
-    .step b{font-size:15.5px;color:var(--navy)}
+    .step b{font-size:16px;color:var(--navy);letter-spacing:.5px}
     .step small{font-size:12.5px;color:var(--mut)}
 
     /* ---------- 方案導覽列：左邊快速跳轉，右邊匯出 ---------- */
@@ -120,8 +119,16 @@
     .offer .ot b{display:block;font-size:14.5px;font-weight:700;color:var(--navy)}
     .offer .ot small{display:block;font-size:12px;font-weight:400;color:var(--mut);margin-top:2px;line-height:1.5}
     .offer .oc{flex:1 1 260px;max-width:420px}
+    /* 現金券一行：左邊勾選＋名稱，右邊金額；下方以標籤顯示每款現金券可用張數 */
+    .offer .ckl{display:flex;align-items:center;gap:14px;flex:1 1 200px;min-width:0;margin:0;cursor:pointer}
+    .cps{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}
+    .cps:empty{display:none}
+    .cpc{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;color:#7a5312;background:#fff;border:1px solid #f0cd8a;border-radius:99px;padding:5px 14px;font-variant-numeric:tabular-nums}
+    .cpc em{font-style:normal;font-weight:500;font-size:12.5px;color:#9aa5b8}
+    .cpc b{color:var(--navy);font-weight:800;margin-left:2px}
+    .cpc.off{font-weight:600;color:var(--mut);border-color:var(--line)}
     /* 預繳保費的設定框：白底虛線、向右縮入，屬於上一行的附屬設定，不搶優惠事項的目光 */
-    .offer.sub{background:#fff;border:1px dashed #d5dbe8;box-shadow:none;margin-left:34px;padding:12px 14px}
+    .offer.sub{background:#fff;border:2px dashed var(--dash);box-shadow:none;margin-left:34px;padding:12px 14px}
     .offer.sub .grid{flex:1 1 100%}
     /* 勾選預繳保費時，設定框由上而下展開淡入 */
     @keyframes subIn{from{opacity:0;max-height:0;padding-top:0;padding-bottom:0;margin-top:-10px;transform:translateY(-6px)}to{opacity:1;max-height:260px;transform:none}}
@@ -221,6 +228,7 @@
       header h1{font-size:30px;letter-spacing:1px}
       .eyebrow{font-size:10.5px;letter-spacing:4px}
       section{padding:18px;border-radius:18px}
+      .step{margin:26px -18px 16px;padding:11px 18px}
       .grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
       h2{font-size:19px}
       input.pname{font-size:19px}
@@ -285,7 +293,7 @@
     .pp-t tr.tot .pp-tag{background:#fff}
     .pp-sum{border:1px solid #e2e8f0;border-left:4px solid #f59e0b;border-radius:8px;background:#f8fafc;padding:9px 14px;font-size:11.5px;line-height:1.75}
     .pp-sum .t{font-weight:700;color:#b45309}
-    .pp-sum .tt{font-weight:700;font-size:13px;margin-top:5px;padding-top:5px;border-top:1px dashed #cbd5e1}
+    .pp-sum .tt{font-weight:700;font-size:13px;margin-top:5px;padding-top:5px;border-top:1.5px dashed #94a3b8}
     .pp-note{font-size:9.5px;color:#64748b;line-height:1.5;margin-top:6px}
 
     /* ===== 列印（向量 PDF）：只顯示 #pdfWrap 內的頁面 ===== */
@@ -468,8 +476,9 @@
   let popSub = -1;   // 剛勾選「預繳保費」的方案編號：重繪時為其設定框加上展開動畫
   const verTxt = () => (R.version || '') + (R.prepay && R.prepay.version ? '＋' + R.prepay.version : '');
 
+  // useC = 是否使用電子保費現金券優惠（預設勾選）
   function newPlan(o) {
-    return Object.assign({ name: '方案' + (plans.length + 1), pid: R.products[0].id, ti: 0, prem: '', levy: '', coupon: '',
+    return Object.assign({ name: '方案' + (plans.length + 1), pid: R.products[0].id, ti: 0, prem: '', levy: '', coupon: '', useC: true,
       oName: '其他優惠', oPct: '', ex: [], xp: false, prepay: false, preN: 4, preR: '' }, o || {});
   }
   const getProd = p => R.products.find(x => x.id === p.pid) || R.products[0];
@@ -516,7 +525,22 @@
     });
     return { n, amt };
   }
-  const couponDesc = n => R.coupon.types.map((t, k) => n[k] ? t.name + '×' + n[k] : '').filter(Boolean).join('、');
+  // 現金券以保單貨幣的面額顯示（例如 US$1,250券）
+  const cName = t => cur + f0((t.value || {})[cur] || 0) + '券';
+  const couponDesc = n => R.coupon.types.map((t, k) => n[k] ? cName(t) + '×' + n[k] : '').filter(Boolean).join('、');
+  // 第二步現金券一行下方的標籤：每款現金券的面額（旁邊註明港幣面額）及可用張數
+  function couponChips(c) {
+    if (!c.useC || c.cManual || !hasCoupon()) return '';
+    const mute = s => '<span class="cpc off">' + s + '</span>';
+    if (c.useX) return mute('未能自動計算，請輸入金額');
+    if (!c.cInfo) return '';
+    const h = R.coupon.types.map((t, k) => {
+      const q = c.cInfo.max.n[k]; if (!q) return '';
+      const hk = (t.value || {})['HK$'];
+      return '<span class="cpc">' + esc(cur) + f0(t.value[cur]) + ' 券' + (cur !== 'HK$' && hk ? '<em>（HK$' + f0(hk) + '）</em>' : '') + '<b>× ' + q + ' 張</b></span>';
+    }).join('');
+    return h || mute('保費未達現金券最低要求');
+  }
 
   // ---------- 計算 ----------
   function calc(p) {
@@ -555,11 +579,11 @@
     const val = x => t.unit === 'm' ? P / 12 * x : P * x / 100;
     const s = t.sched || { mode: 'once' };
 
-    // 電子保費現金券：金額欄留空 = 自動按最多可用的現金券計算；有填（包括 0）= 以手動金額為準
+    // 電子保費現金券：沒有勾選 = 不計算；金額欄留空 = 自動按最多可用的現金券計算；有填 = 以手動金額為準
     // 年度化保費：年繳 = 保費；一次性繳付 =（保費 − 首年保費折扣）× 10%
-    const up = s.mode === 'upfront', cManual = String(p.coupon).trim() !== '', hasC = hasCoupon();
+    const up = s.mode === 'upfront', useC = p.useC !== false, cManual = useC && String(p.coupon).trim() !== '', hasC = hasCoupon();
     let cInfo = null;
-    if (hasC && !cManual && P > 0 && !useX) {
+    if (useC && hasC && !cManual && P > 0 && !useX) {
       const ap = up ? (P - val(total) - P * num(p.oPct) / 100) * (R.coupon.spFactor || 0.1) : P;
       cInfo = { ap, max: couponMax(p, ap) };
     }
@@ -614,10 +638,10 @@
     if (years - keep >= 2) {
       const tail = rows.slice(keep);
       disp = rows.slice(0, keep);
-      disp.push({ label: '第 ' + (keep + 1) + '–' + years + ' 年（每年 ' + f2(P + levy) + '）', orig: tail.reduce((a, b) => a + b.orig, 0), items: [], ded: 0, net: tail.reduce((a, b) => a + b.net, 0) });
+      disp.push({ label: '第 ' + (keep + 1) + '–' + years + ' 年（每年 ' + cur + f2(P + levy) + '）', orig: tail.reduce((a, b) => a + b.orig, 0), items: [], ded: 0, net: tail.reduce((a, b) => a + b.net, 0) });
     }
 
-    // 優惠摘要（客戶版格式）
+    // 優惠摘要
     const cn = CUR_NAME[cur] || cur;
     const lines = [];
     if (sum.length) {
@@ -631,16 +655,9 @@
       lines.push('✅ 優惠合計：' + f0(totDed) + ' ' + cn);
     }
 
-    // 提示（只供畫面顯示）：k = c 現金券說明（顯示在第二步的現金券一行）；u 加碼提示；m 留意
+    // 提示（只供畫面顯示）：u 加碼提示；m 留意
     const hints = [], warns = [];
-    if (cInfo) {
-      const mx = cInfo.max, head = '年度化保費 ' + cur + f0(cInfo.ap) + '，';
-      if (mx.amt > 0) hints.push({ k: 'c', s: head + '最多可用 ' + couponDesc(mx.n) + '。客戶現金券不足請填實際金額，沒有請填 0' });
-      else hints.push({ k: 'c', s: head + '未達使用電子保費現金券的最低要求' });
-      if (mx.amt > 0 && R.coupon.end && isPast(R.coupon.end)) warns.push('電子保費現金券規則的有效期已於 ' + R.coupon.end + ' 結束，請更新 coupon.json。');
-    } else if (hasC && useX && !cManual && P > 0) {
-      hints.push({ k: 'c', s: '已選「同時繳付定期保費及額外保費」（年度化保費＝首年定期保費＋額外保費×10%），未能自動計算，請手動輸入金額' });
-    }
+    if (cInfo && cInfo.max.amt > 0 && R.coupon.end && isPast(R.coupon.end)) warns.push('電子保費現金券規則的有效期已於 ' + R.coupon.end + ' 結束，請更新 coupon.json。');
     if (P > 0) {
       if (ti < 0) hints.push({ k: 'm', s: '未達最低保費要求（' + cur + f0(t.tiers[0][0] * fx) + '），沒有基本回贈優惠' });
       else if (ti < t.tiers.length - 1) {
@@ -661,19 +678,19 @@
     const pctTxt = P ? (totDed / P * 100).toFixed(2) + '%' : '—';
 
     return { prod, t, P, levy, unit, base, ext, total, years, lifelong, rows, disp, totOrig, totDed, totNet: totOrig - totDed,
-      baseAmt, extAmt, otherAmt, couponAmt, couponTag, oP, pctTxt, upfrontMode: s.mode === 'upfront', hints, warns, period, pre, summary: lines.join('\n') };
+      baseAmt, extAmt, otherAmt, couponAmt, couponTag, cInfo, cManual, useC, useX, oP, pctTxt, upfrontMode: s.mode === 'upfront', hints, warns, period, pre, summary: lines.join('\n') };
   }
 
-  // 每年實繳保費表格的資料（畫面、複製及 PDF 共用）
+  // 每年實繳保費表格的資料（畫面、複製及 PDF 共用）；金額前面加上貨幣單位
   function tableRows(c) {
     const body = c.disp.map(r => {
       const multi = r.items.length > 1;
-      return [r.label, f2(r.orig),
+      return [r.label, cur + f2(r.orig),
         r.items.length ? r.items.map((x, k) => (multi ? (k + 1) + '. ' : '') + x.label) : ['/'],
-        r.items.length ? r.items.map((x, k) => (multi ? (k + 1) + '. ' : '') + '-' + f0(x.amt)) : ['/'],
-        f2(r.net)];
+        r.items.length ? r.items.map((x, k) => (multi ? (k + 1) + '. ' : '') + '-' + cur + f0(x.amt)) : ['/'],
+        cur + f2(r.net)];
     });
-    body.push([c.lifelong ? '首5年合計' : '總計', f2(c.totOrig), [''], ['-' + f0(c.totDed)], f2(c.totNet)]);
+    body.push([c.lifelong ? '首5年合計' : '總計', cur + f2(c.totOrig), [''], ['-' + cur + f0(c.totDed)], cur + f2(c.totNet)]);
     return body;
   }
 
@@ -691,11 +708,11 @@
     return a;
   }
 
-  // 方案比較的資料（畫面及複製共用）
+  // 方案比較的資料（畫面及複製共用）；金額前面加上貨幣單位
   function cmpRows() {
     return plans.map(p => {
       const c = calc(p);
-      return [p.name, c.prod.name + '（' + c.t.term + (c.pre ? '，預繳' + c.pre.n + '年' : '') + '）', f0(c.P), f2(c.totOrig), '-' + f0(c.totDed), f2(c.totNet), c.pctTxt];
+      return [p.name, c.prod.name + '（' + c.t.term + (c.pre ? '，預繳' + c.pre.n + '年' : '') + '）', cur + f0(c.P), cur + f2(c.totOrig), '-' + cur + f0(c.totDed), cur + f2(c.totNet), c.pctTxt];
     });
   }
 
@@ -720,7 +737,7 @@
     h += stepH('第一步', '產品及保費', '選擇產品和繳付期，再輸入保費金額', true) + '<div class="grid">';
     h += '<div><label>產品</label><select data-i="' + i + '" data-k="pid">' + R.products.map(x => '<option value="' + esc(x.id) + '"' + (x.id === prod.id ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></div>';
     h += '<div><label>保費繳付期</label><select data-i="' + i + '" data-k="ti">' + prod.terms.map((x, j) => '<option value="' + j + '"' + (x === t ? ' selected' : '') + '>' + esc(x.term) + '</option>').join('') + '</select></div>';
-    h += f('保費金額', 'prem', '請輸入') + f('每年保費徵費', 'levy', '', '如需更改可直接輸入', true) + '</div>';
+    h += f('保費金額', 'prem', '請輸入') + f('每年保費徵費', 'levy', '', '', true) + '</div>';
 
     // 第二步：適用優惠。每項優惠一行；已選用（已勾選、或有金額）的項目以金色標示
     h += stepH('第二步', '適用優惠', '選填・勾選或填寫客戶適用的項目，沒有可略過');
@@ -736,11 +753,14 @@
       // 預繳設定框：樣式低調（白底虛線）；剛勾選時加上展開動畫（pop）
       const sel = prepayOpt(p);
       h += '<div class="offer sub' + (popSub === i ? ' pop' : '') + '"><div class="grid"><div><label>預繳保費期</label><select data-i="' + i + '" data-k="preN">' + R.prepay.options.map(o => '<option value="' + o.n + '"' + (o === sel ? ' selected' : '') + '>' + o.n + '年（投保時繳付' + (o.n + 1) + '年保費）</option>').join('') + '</select></div>' +
-        f('預繳保證年利率', 'preR', '', '如需更改可直接輸入', true) + '</div></div>';
+        f('預繳保證年利率', 'preR', '', '', true) + '</div></div>';
     }
-    // 電子保費現金券：留空 = 自動按最多可用計算；填數字（包括 0）= 以手動金額為準。說明文字和金色標示由 renderRes 更新
-    h += '<div class="offer" id="ofc' + i + '"><span class="ot"><b>電子保費現金券</b><small id="cph' + i + '"></small></span>' +
-      '<div class="in oc"><span class="pre">' + esc(cur) + '</span><input type="text" class="auto-in" inputmode="decimal" data-i="' + i + '" data-k="coupon" value="' + esc(p.coupon) + '" placeholder=""><span class="au">自動計算</span></div></div>';
+    // 電子保費現金券：可勾選是否使用。勾選後，金額欄留空 = 自動按最多可用計算；填數字 = 以手動金額為準
+    // 下方標籤（每款現金券的面額及可用張數）和金色標示由 renderRes 更新
+    const useC = p.useC !== false;
+    h += '<div class="offer" id="ofc' + i + '"><label class="ckl"><input type="checkbox" data-i="' + i + '" data-k="useC"' + (useC ? ' checked' : '') + '><span class="ot"><b>電子保費現金券</b></span></label>' +
+      (useC ? '<div class="in oc"><span class="pre">' + esc(cur) + '</span><input type="text" class="auto-in" inputmode="decimal" data-i="' + i + '" data-k="coupon" value="' + esc(p.coupon) + '" placeholder=""><span class="au">自動計算</span></div>' +
+        '<div class="cps" id="cps' + i + '"></div>' : '') + '</div>';
     // 其他優惠：名稱和百分比合併在同一欄
     h += '<div class="offer" id="ofo' + i + '"><span class="ot"><b>其他優惠</b><small>左邊填名稱（會顯示在明細和摘要內），右邊填佔保費的百分比；沒有可留空</small></span>' +
       '<div class="in oc two"><input type="text" data-i="' + i + '" data-k="oName" value="' + esc(p.oName) + '" placeholder="優惠名稱">' +
@@ -781,12 +801,11 @@
     h += '<div class="scroll"><table class="tbl"><thead><tr><th>保單年度</th><th>原保費<br>（包括保費徵費）</th><th>優惠／回贈詳情</th><th>扣減金額<br>（整數）</th><th class="y">實繳保費</th></tr></thead><tbody>';
     body.forEach((r, k) => {
       const na = r[2][0] === '/' ? ' na' : '';   // 沒有優惠的年份：以淺灰色顯示「/」
-      h += '<tr' + (k === body.length - 1 ? ' class="tot"' : '') + '><td class="yr"><span>' + esc(r[0]) + '</span></td><td>' + r[1] + '</td><td class="' + na + '">' + r[2].map(esc).join('<br>') +
-        '</td><td class="ded' + na + '">' + r[3].map(esc).join('<br>') + '</td><td class="pay">' + r[4] + '</td></tr>';
+      h += '<tr' + (k === body.length - 1 ? ' class="tot"' : '') + '><td class="yr"><span>' + esc(r[0]) + '</span></td><td>' + esc(r[1]) + '</td><td class="' + na + '">' + r[2].map(esc).join('<br>') +
+        '</td><td class="ded' + na + '">' + r[3].map(esc).join('<br>') + '</td><td class="pay">' + esc(r[4]) + '</td></tr>';
     });
     h += '</tbody></table></div>';
-    if (c.pre) h += '<div class="note">註：預繳優惠利息實際是存入保單的現金儲備金戶口，上表為方便比較，按年列作扣減。各年利息向下取整顯示，總計按未取整利息計算，故與各年相加可能相差 1 至 2 元。</div>';
-    if (c.summary) h += '<div class="sumbox"><div class="bar"><b>優惠摘要<i>客戶版</i></b><button class="btn alt sm" data-act="cp" data-i="' + i + '">複製文字</button></div><div class="sumtxt">' + esc(c.summary) + '</div></div>';
+    if (c.summary) h += '<div class="sumbox"><div class="bar"><b>優惠摘要</b><button class="btn alt sm" data-act="cp" data-i="' + i + '">複製文字</button></div><div class="sumtxt">' + esc(c.summary) + '</div></div>';
     $('res' + i).innerHTML = h;
 
     // ----- 同步第一、二步的自動計算欄 -----
@@ -799,24 +818,23 @@
       inp.placeholder = val == null ? (ph || '') : val;
       if (b) { b.textContent = manual ? '手動輸入' : '自動計算'; b.classList.toggle('man', manual); b.style.display = (manual || val != null) ? '' : 'none'; }
     };
-    const canC = hasCoupon() && !(c.t.xp && p.xp), cMan = String(p.coupon).trim() !== '';
+    const canC = hasCoupon() && !c.useX;
     setAuto('levy', f2(Math.min(c.P * R.levy.rate, R.levy.cap[cur] || 0)));
     setAuto('coupon', canC ? f0(c.couponAmt) : null, hasCoupon() ? '請手動輸入' : '0');
     if (p.prepay && prepayOK(p)) setAuto('preR', String(tierRate(prepayOpt(p).tiers, c.P / (R.fx[cur] || 1))));
-    // 現金券／其他優惠：有金額時整行以金色標示；現金券說明顯示在名稱下方
-    const rc = $('ofc' + i), ro = $('ofo' + i), ce = $('cph' + i), ch = c.hints.find(x => x.k === 'c');
-    if (rc) rc.classList.toggle('on', c.couponAmt > 0);
+    // 現金券／其他優惠：有金額時整行以金色標示；現金券下方以標籤顯示每款可用張數
+    const rc = $('ofc' + i), ro = $('ofo' + i), cp = $('cps' + i);
+    if (rc) rc.classList.toggle('on', c.useC && c.couponAmt > 0);
     if (ro) ro.classList.toggle('on', num(p.oPct) > 0);
-    if (ce) ce.textContent = cMan ? '已按手動輸入的金額計算；清空即回復自動計算' : ch ? ch.s
-      : hasCoupon() ? '輸入保費後自動按最多可用的現金券計算；沒有現金券請填 0' : '請填上實際扣減金額';
+    if (cp) cp.innerHTML = couponChips(c);
   }
 
   function renderCmp() {
     let h = '<thead><tr>' + CH.map((x, k) => '<th' + (k === 1 ? ' class="l"' : k === 5 ? ' class="y"' : '') + '>' + x + '</th>').join('') + '</tr></thead><tbody>';
     if (!plans.length) h += '<tr><td colspan="7" class="none">新增方案後，這裡會並排比較各方案的保費和優惠</td></tr>';
     cmpRows().forEach(r => {
-      h += '<tr><td class="yr"><span>' + esc(r[0]) + '</span></td><td class="l">' + esc(r[1]) + '</td><td>' + r[2] + '</td><td>' + r[3] +
-        '</td><td class="ded">' + r[4] + '</td><td class="pay">' + r[5] + '</td><td class="pc">' + r[6] + '</td></tr>';
+      h += '<tr><td class="yr"><span>' + esc(r[0]) + '</span></td><td class="l">' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td>' + esc(r[3]) +
+        '</td><td class="ded">' + esc(r[4]) + '</td><td class="pay">' + esc(r[5]) + '</td><td class="pc">' + esc(r[6]) + '</td></tr>';
     });
     $('cmp').innerHTML = h + '</tbody>';
   }
@@ -872,11 +890,11 @@
   }
 
   function renderHead() {
-    // 頂部規則版本（一行小字）：類別、規則名稱、來源
-    const m = (l, v, s) => '<span class="meta"><i>' + l + '</i>' + v + (s ? '<em>（' + s + '）</em>' : '') + '</span>';
-    $('ver').innerHTML = m('保費回贈', esc(R.version || '未命名'), esc(SRC.rebate)) +
-      (R.prepay ? m('預繳優惠', esc(R.prepay.version || '未命名'), esc(SRC.prepay)) : m('預繳優惠', '沒有', '')) +
-      (hasCoupon() ? m('現金券', esc(R.coupon.version || '未命名'), esc(SRC.coupon)) : m('現金券', '沒有（需手動輸入金額）', ''));
+    // 頂部規則版本（一行小字）：類別、規則名稱
+    const m = (l, v) => '<span class="meta"><i>' + l + '</i>' + v + '</span>';
+    $('ver').innerHTML = m('保費回贈', esc(R.version || '未命名')) +
+      (R.prepay ? m('預繳優惠', esc(R.prepay.version || '未命名')) : m('預繳優惠', '沒有')) +
+      (hasCoupon() ? m('現金券', esc(R.coupon.version || '未命名')) : m('現金券', '沒有（需手動輸入金額）'));
     const keys = Object.keys(R.fx || { 'US$': 1 });
     if (!keys.includes(cur)) cur = keys[0];
     $('cur').innerHTML = keys.map(k => '<option' + (k === cur ? ' selected' : '') + '>' + esc(k) + '</option>').join('');
@@ -901,7 +919,7 @@
     const c = calc(plans[i]), body = tableRows(c);
     const tsv = [TH.join('\t')].concat(body.map(r => [r[0], r[1], r[2].join('；'), r[3].join('；'), r[4]].join('\t'))).join('\n');
     const html = '<table><thead><tr>' + TH.map(x => '<th>' + esc(x) + '</th>').join('') + '</tr></thead><tbody>' +
-      body.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + r[1] + '</td><td>' + r[2].map(esc).join('<br>') + '</td><td>' + r[3].map(esc).join('<br>') + '</td><td>' + r[4] + '</td></tr>').join('') + '</tbody></table>';
+      body.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + r[2].map(esc).join('<br>') + '</td><td>' + r[3].map(esc).join('<br>') + '</td><td>' + esc(r[4]) + '</td></tr>').join('') + '</tbody></table>';
     done(b, clip(html, tsv), '複製表格');
   }
   function copyBd(i, b) {
@@ -914,7 +932,7 @@
   function copyCmp(b) {
     if (!plans.length) { alert('請先新增方案。'); return; }
     const rows = cmpRows();
-    const text = ['方案比較（' + cur + '）'].concat(rows.map(r =>
+    const text = ['方案比較'].concat(rows.map(r =>
       '\n' + r[0] + '｜' + r[1] + '\n' + CH.slice(2).map((t, k) => t + '：' + r[k + 2]).join('\n'))).join('\n');
     const html = '<table><thead><tr>' + CH.map(x => '<th>' + x + '</th>').join('') + '</tr></thead><tbody>' +
       rows.map(r => '<tr>' + r.map(x => '<td>' + esc(x) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
@@ -1295,9 +1313,9 @@
         '</span></td><td class="r b' + (x[3] ? ' g' : '') + '">' + esc(cur) + f0(x[2]) + '</td></tr>').join('') + '</tbody></table>');
 
     const body = tableRows(c);
-    B.push(pSec('每年實繳保費（' + cur + '）') + '<table class="pp-t"><thead><tr><th style="width:17%">保單年度</th><th style="width:17%">原保費<br>（包括保費徵費）</th><th>優惠／回贈詳情</th><th style="width:14%">扣減金額<br>（整數）</th><th style="width:16%">實繳保費</th></tr></thead><tbody>' +
-      body.map((r, k) => '<tr class="' + (k === body.length - 1 ? 'tot' : k % 2 ? 'z' : '') + '"><td class="b">' + esc(r[0]) + '</td><td>' + r[1] + '</td><td>' + r[2].map(esc).join('<br>') +
-        '</td><td class="d">' + r[3].map(esc).join('<br>') + '</td><td class="p">' + r[4] + '</td></tr>').join('') + '</tbody></table>' +
+    B.push(pSec('每年實繳保費') + '<table class="pp-t"><thead><tr><th style="width:17%">保單年度</th><th style="width:17%">原保費<br>（包括保費徵費）</th><th>優惠／回贈詳情</th><th style="width:14%">扣減金額<br>（整數）</th><th style="width:16%">實繳保費</th></tr></thead><tbody>' +
+      body.map((r, k) => '<tr class="' + (k === body.length - 1 ? 'tot' : k % 2 ? 'z' : '') + '"><td class="b">' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + r[2].map(esc).join('<br>') +
+        '</td><td class="d">' + r[3].map(esc).join('<br>') + '</td><td class="p">' + esc(r[4]) + '</td></tr>').join('') + '</tbody></table>' +
       (c.pre ? '<div class="pp-note">註：預繳優惠利息實際是存入保單的現金儲備金戶口，上表為方便比較，按年列作扣減。各年利息向下取整顯示，總計按未取整利息計算，故與各年相加可能相差 1 至 2 元。</div>' : ''));
 
     if (c.summary) B.push(pSec('優惠摘要') + '<div class="pp-sum">' + c.summary.split('\n').map(l =>
