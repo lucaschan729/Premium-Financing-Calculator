@@ -2,879 +2,1287 @@
   <html lang="zh-HK">
   <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>保費融資計算器｜多利率情境回報分析</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1322">
+  <title>保費優惠計算器</title>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <style>
-    :root{
-      --navy:#141a2e; --navy2:#252e4d; --gold:#e8a33d; --gold-d:#c47f22; --gold2:#f3cf8a;
-      --bg:#f1f3f8; --card:#ffffff; --line:#e3e7f0; --text:#1b2233; --muted:#6c778c;
-      --pos:#0a8f5b; --neg:#d6453d; --soft:#f6f8fc;
-    }
-    *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:-apple-system,"PingFang HK","PingFang SC","Microsoft JhengHei","Microsoft YaHei","Noto Sans TC","Noto Sans SC",sans-serif;background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
+    :root{--navy:#141a2e;--navy2:#252e4d;--gold:#e8a33d;--gold-d:#c47f22;--gold2:#f3cf8a;--bg:#f1f3f8;--line:#e3e7f0;--text:#1b2233;--mut:#6c778c;--pos:#0a8f5b;--neg:#d6453d;--soft:#f6f8fc}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;font-family:-apple-system,"PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
 
     /* ---------- 頁首 ---------- */
-    header{position:relative;overflow:hidden;background:linear-gradient(135deg,#0c1322 0%,#161d33 55%,#2a3252 100%);color:#fff;padding:24px 20px 104px}
+    header{position:relative;overflow:hidden;background:linear-gradient(135deg,#0c1322 0%,#161d33 55%,#2a3252 100%);color:#fff;padding:34px 20px 104px}
     header::before{content:"";position:absolute;right:-200px;top:-300px;width:560px;height:560px;border-radius:50%;background:rgba(232,163,61,.10);border:90px solid rgba(232,163,61,.17);pointer-events:none}
     header::after{content:"";position:absolute;left:-150px;bottom:-270px;width:460px;height:460px;border-radius:50%;background:rgba(255,255,255,.05);pointer-events:none}
-    header .inner,main{max-width:1180px;margin:0 auto}
-    header .inner{position:relative;z-index:1}
-    .top{display:flex;justify-content:flex-end;margin-bottom:6px}
-    .lang{display:inline-flex;padding:4px;border-radius:99px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-    .lang button{border:0;background:transparent;color:#d9deea;font-size:14px;font-weight:600;padding:7px 18px;border-radius:99px;cursor:pointer;font-family:inherit;transition:.15s}
-    .lang button:hover{color:#fff}
-    .lang button.on{background:var(--gold);color:#1a1f33;box-shadow:0 2px 8px rgba(232,163,61,.45)}
+    .hd,main{max-width:1100px;margin:0 auto}
+    .hd{position:relative;z-index:1}
     .eyebrow{font-size:12px;letter-spacing:5px;color:#f2c25c;font-weight:500;margin-bottom:8px}
-    header h1{font-size:40px;letter-spacing:2px;font-weight:800;line-height:1.25}
+    header h1{margin:0;font-size:40px;letter-spacing:2px;font-weight:800;line-height:1.25}
     header h1 em{font-style:normal;color:var(--gold)}
-    .lead{margin-top:14px;max-width:660px;font-size:15.5px;line-height:1.75;color:#c6ccdb}
-    main{padding:0 16px 40px;margin-top:-64px;position:relative;z-index:2}
+    .lead{margin:14px 0 0;max-width:660px;font-size:15.5px;line-height:1.75;color:#c6ccdb}
+    .metas{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+    .meta{display:flex;flex-direction:column;gap:2px;min-width:180px;max-width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:9px 14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+    .meta i{font-style:normal;font-size:11px;font-weight:700;letter-spacing:2px;color:#f2c25c}
+    .meta b{font-size:13px;font-weight:600;color:#fff;line-height:1.5}
+    .meta em{font-style:normal;align-self:flex-start;font-size:11px;color:#d9deea;background:rgba(255,255,255,.14);border-radius:99px;padding:1px 9px;margin-top:2px}
+    main{padding:0 16px 20px;margin-top:-64px;position:relative;z-index:2}
 
     /* ---------- 卡片 ---------- */
-    .card{background:var(--card);border-radius:22px;border:1px solid #e6e9f2;box-shadow:0 1px 2px rgba(20,26,46,.04),0 12px 32px rgba(20,26,46,.08);padding:28px;margin-bottom:22px}
-    .card h2{font-size:20px;display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;color:var(--navy);padding-bottom:16px;border-bottom:1px solid var(--line);font-weight:800}
-    .card h3{font-size:13px;color:var(--navy);margin:24px 0 12px;font-weight:700;display:flex;align-items:center;gap:8px;letter-spacing:.5px}
-    .card h3::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--gold)}
-    .num{background:linear-gradient(145deg,#eeae48,#b9742a);color:#fff;width:36px;height:36px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0;box-shadow:0 6px 14px rgba(196,127,34,.35)}
-    .chip{font-size:12px;font-weight:600;color:var(--navy2);background:#eef1f8;padding:4px 12px;border-radius:99px;margin-left:auto}
-    .chip:empty{display:none}
+    section{background:#fff;border-radius:22px;border:1px solid #e6e9f2;box-shadow:0 1px 2px rgba(20,26,46,.04),0 12px 32px rgba(20,26,46,.08);padding:28px;margin-bottom:22px}
+    section.plan,#cmpSec{scroll-margin-top:76px}
+    @keyframes planIn{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+    @keyframes planGlow{0%{box-shadow:0 0 0 0 rgba(232,163,61,.7),0 12px 32px rgba(20,26,46,.08)}60%{box-shadow:0 0 0 10px rgba(232,163,61,.25),0 12px 32px rgba(20,26,46,.08)}100%{box-shadow:0 0 0 16px rgba(232,163,61,0),0 12px 32px rgba(20,26,46,.08)}}
+    section.plan.fresh{animation:planIn .5s ease-out,planGlow 1.8s ease-out}
+    section.plan.ping{animation:planGlow 1.8s ease-out}
 
-    /* ---------- 步驟 ---------- */
-    .step{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:30px 0 14px;padding-top:22px;border-top:1px dashed var(--line)}
-    .step.first{margin-top:0;padding-top:0;border-top:0}
-    .step .tag{font-size:11.5px;font-weight:700;letter-spacing:1px;color:var(--gold2);background:var(--navy);padding:3px 11px;border-radius:99px}
-    .step b{font-size:15.5px;color:var(--navy)}
-    .step small{font-size:12.5px;color:var(--muted)}
-    .step .fx,.step .seg{margin-left:auto}
-    .step .seg+.fx{margin-left:0}
+    /* ---------- 標題 ---------- */
+    /* 大標題：下方分隔線左端有一段金色粗線 */
+    h2{margin:0;font-size:21px;font-weight:800;color:var(--navy);letter-spacing:1px;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+    .chead{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+    .chead::after{content:"";position:absolute;left:0;bottom:-2px;width:72px;height:3px;border-radius:3px;background:linear-gradient(90deg,#eeae48,#d18a2a)}
+    .chead h2{margin-right:auto}
+    .num{background:linear-gradient(145deg,#eeae48,#b9742a);color:#fff;width:36px;height:36px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0;box-shadow:0 6px 14px rgba(196,127,34,.35)}
+    /* 小標題：金色直條＋粗體中文＋疏字距英文副題 */
+    .th-bar b,.bd-h span,.sumbox .bar b{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:16px;font-weight:800;color:var(--navy);letter-spacing:1px}
+    .th-bar b::before,.bd-h span::before,.sumbox .bar b::before{content:"";width:4px;height:17px;border-radius:2px;background:linear-gradient(#eeae48,#c47f22)}
+    h2 i,.th-bar b i,.bd-h span i,.sumbox .bar b i{font-style:normal;font-size:10.5px;font-weight:600;letter-spacing:2.5px;color:#9aa5b8}
+
+    /* ---------- 方案導覽列 ---------- */
+    .nav{position:-webkit-sticky;position:sticky;top:0;z-index:30;display:flex;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:5px;margin:0 0 22px;background:rgba(236,239,246,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 22px rgba(20,26,46,.12)}
+    .nav:empty{display:none}
+    .chip{flex:0 0 auto;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:transparent;color:var(--mut);border-radius:10px;padding:8px 16px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;transition:.15s}
+    .chip:hover{color:var(--navy)}
+    .chip.cmp{color:var(--gold-d)}
+    .chip.on{background:var(--navy);color:#fff;box-shadow:0 2px 8px rgba(20,26,46,.28)}
 
     /* ---------- 表單 ---------- */
-    .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
-    .seg{display:inline-flex;background:#eceff6;border-radius:12px;padding:4px;flex-wrap:wrap;gap:2px}
-    .seg button{border:0;background:transparent;padding:8px 16px;border-radius:9px;font-size:14px;cursor:pointer;color:var(--muted);font-weight:600;display:inline-flex;align-items:center;gap:7px;transition:.15s;font-family:inherit}
-    .seg button:hover{color:var(--navy)}
-    .seg button.on{background:var(--navy);color:#fff;box-shadow:0 2px 8px rgba(20,26,46,.28)}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
-    label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:500}
-    input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:11px;font-size:15px;color:var(--text);background:#fff;font-variant-numeric:tabular-nums;font-family:inherit;transition:border-color .15s,box-shadow .15s}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+    label{font-size:13px;color:var(--mut);font-weight:500}
+    .grid label{display:block;margin-bottom:5px}
+    input[type=text],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:11px;font-size:15px;font-family:inherit;background:#fff;color:var(--text);font-variant-numeric:tabular-nums;transition:border-color .15s,box-shadow .15s}
     input::placeholder{color:#b3bccb;font-weight:400;font-size:13px}
-    input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,163,61,.22)}
-    input[type=checkbox]{width:16px;height:16px;padding:0;accent-color:var(--gold-d)}
+    input[type=text]:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,163,61,.22)}
     .in{display:flex;align-items:center;border:1px solid var(--line);border-radius:11px;background:#fff;transition:border-color .15s,box-shadow .15s;overflow:hidden}
     .in:hover{border-color:#c9d1e0}
     .in:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,163,61,.22)}
-    .in input{border:0;flex:1;min-width:0;background:transparent;font-weight:600}
-    .in input:focus{box-shadow:none}
-    .in span{font-size:13px;color:var(--muted);padding:0 12px;background:var(--soft);align-self:stretch;display:flex;align-items:center;font-weight:600}
+    .in input[type=text]{border:0;flex:1;min-width:0;background:transparent;font-weight:600;border-radius:0}
+    .in input[type=text]:focus{box-shadow:none}
+    .in span{font-size:13px;color:var(--mut);padding:0 12px;background:var(--soft);align-self:stretch;display:flex;align-items:center;font-weight:600}
     .in span.pre{border-right:1px solid var(--line)}
     .in span.suf{border-left:1px solid var(--line)}
-    .calc{display:block;font-size:12.5px;color:var(--gold-d);font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
-    .calc:empty{display:none}
-    .fx{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
-    .fx input{width:76px;padding:7px 9px;text-align:center}
-    .rate{border-radius:14px;padding:14px;background:var(--soft);border:1px solid var(--line);border-top:3px solid var(--c)}
-    .rate label{color:var(--c);font-weight:700}
-    .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0}
-    .d0{background:#0a8f5b}.d1{background:#e8a33d}.d2{background:#d6453d}
+    input.pname{font-size:22px;font-weight:800;letter-spacing:1px;color:var(--navy);flex:1;min-width:140px;background:transparent;border-color:transparent;padding:6px 8px}
+    input.pname:hover{border-color:var(--line)}
+    .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+    .btn{background:linear-gradient(135deg,#eeae48,#d18a2a);color:#1a1f33;border:0;border-radius:12px;padding:10px 20px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;box-shadow:0 6px 16px rgba(196,127,34,.3);transition:.15s}
+    .btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+    .btn:active{transform:scale(.96)}
+    .btn:disabled{opacity:.6;cursor:wait}
+    .btn.alt{background:#fff;color:var(--navy);border:1px solid var(--line);border-radius:10px;box-shadow:none;font-weight:600}
+    .btn.alt:hover{border-color:var(--gold);color:var(--gold-d);background:#fff8ec;filter:none;transform:none}
+    .btn.dark{background:var(--navy);color:#fff;box-shadow:0 4px 12px rgba(20,26,46,.28)}
+    .btn.sm{padding:7px 14px;font-size:13px}
+    .checks{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+    .checks label{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--navy2);font-weight:600;background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:9px 14px;cursor:pointer;transition:.15s}
+    .checks label:hover{border-color:var(--gold);background:#fff8ec}
+    .checks input{width:16px;height:16px;margin:0;accent-color:var(--gold-d)}
 
     /* ---------- KPI ---------- */
-    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:22px}
-    .kpi{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-    .kpi small{color:var(--muted);font-size:12px;display:block;margin-bottom:2px}
-    .kpi b{font-size:20px;color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:-.2px}
-    .kpi.hl{position:relative;overflow:hidden;background:linear-gradient(135deg,#0c1322,#2a3252);border:0;box-shadow:0 8px 20px rgba(20,26,46,.28)}
-    .kpi.hl::after{content:"";position:absolute;right:-34px;top:-34px;width:96px;height:96px;border-radius:50%;border:16px solid rgba(232,163,61,.22)}
-    .kpi.hl small{color:#c6ccdb}.kpi.hl b{color:var(--gold)}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0}
+    .card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+    .card small{color:var(--mut);font-size:12px;display:block;margin-bottom:2px}
+    .card b{font-size:21px;color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+    .card.hi{position:relative;overflow:hidden;background:linear-gradient(135deg,#0c1322,#2a3252);border:0;box-shadow:0 8px 20px rgba(20,26,46,.28)}
+    .card.hi::after{content:"";position:absolute;right:-34px;top:-34px;width:96px;height:96px;border-radius:50%;border:16px solid rgba(232,163,61,.22)}
+    .card.hi small{color:#c6ccdb}
+    .card.hi b{color:var(--gold)}
 
-    /* ---------- 上載 ---------- */
-    .drop{border:2px dashed #c6cedf;border-radius:16px;padding:28px 20px;text-align:center;cursor:pointer;background:var(--soft);margin-bottom:12px;transition:.18s}
-    .drop:hover,.drop.over{border-color:var(--gold);background:#fff8ec;transform:translateY(-1px)}
-    .drop.done{border-style:solid;border-color:#9fd6bd;background:#f1faf5;padding:16px 20px}
-    .drop .ico{font-size:30px;display:block;margin-bottom:4px}
-    .drop.done .ico{font-size:22px}
-    .drop b{color:var(--navy);font-size:15px;display:block}
-    .drop small{color:var(--muted);font-size:12px}
-    .exopts{display:flex;flex-wrap:wrap;gap:18px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:12px}
-    .exopts label{display:flex;align-items:center;gap:6px;margin:0;cursor:pointer}
-    .exopts input[type=text]{width:60px;padding:6px 8px;text-align:center}
-    .status{font-size:13px;padding:10px 14px;border-radius:10px;margin-bottom:14px;background:#eef6f1;border-left:4px solid var(--pos);color:#1d5a40;white-space:pre-line}
-    .status.err{background:#fdeeee;border-left-color:var(--neg);color:#8a2a25}
-    .status:empty{display:none}
+    /* ---------- 優惠明細表 ---------- */
+    .bd{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:20px 0;box-shadow:0 4px 14px rgba(20,26,46,.05)}
+    .bd-h{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;padding:12px 14px 12px 18px}
+    .bdt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+    .bdt th{background:var(--navy);color:#e9edf6;font-size:12.5px;font-weight:700;letter-spacing:1.5px;padding:10px;text-align:center}
+    .bdt th:first-child{text-align:left;padding-left:18px}
+    .bdt th:last-child{text-align:right;padding-right:18px;color:var(--gold2)}
+    .bdt td{padding:13px 10px;border-bottom:1px solid var(--line);vertical-align:middle;transition:background .15s}
+    .bdt td:first-child{padding-left:18px}
+    .bdt td:last-child{padding-right:18px}
+    .bdt tr:last-child td{border-bottom:0}
+    .bdt tbody tr:nth-child(even) td{background:#fafbfd}
+    .bdt tbody tr:hover td{background:#fff8ec}
+    .bdt td.bname{width:45%;font-size:14px;font-weight:600;text-align:left}
+    .bdt td.bname::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:10px;vertical-align:1px;background:var(--gold);box-shadow:0 0 0 3px #fdefd3}
+    .bdt td.bt{width:30%;text-align:center}
+    .bdt td.bamt{width:25%;text-align:right;white-space:nowrap;font-size:16px;font-weight:800;color:var(--navy)}
+    .btag{display:inline-block;font-size:12px;font-weight:600;color:var(--navy2);background:#eef1f8;border-radius:99px;padding:3px 12px}
+    .bdt tbody tr.btot td{background:#fdf3df;border-top:2px solid var(--gold)}
+    .bdt tr.btot td.bname{font-weight:800;color:var(--navy);letter-spacing:1px}
+    .bdt tr.btot td.bname::before{background:var(--navy);box-shadow:0 0 0 3px #f3cf8a}
+    .bdt tr.btot td.bamt{color:var(--gold-d);font-size:20px}
+    .bdt tr.btot .btag{background:#fff;color:#7a5312}
 
-    /* ---------- 保單資料 + 現金價值 ---------- */
-    .split{display:grid;grid-template-columns:minmax(260px,1fr) minmax(340px,1.5fr);gap:22px;align-items:start}
-    .split .grid{grid-template-columns:1fr}
-    .split h3{margin-top:0}
-    .split h3 .btn{margin-left:auto;padding:5px 12px;font-size:12px}
+    .tip{font-size:13px;padding:10px 14px;border-radius:10px;margin-bottom:10px;background:#fff8ec;border-left:4px solid var(--gold);color:#6b4a12}
+    .warn{font-size:13px;padding:10px 14px;border-radius:10px;margin-bottom:10px;background:#fdeeee;border-left:4px solid var(--neg);color:#8a2a25}
+    .th-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:26px 0 12px}
 
-    /* ---------- 表格 ---------- */
-    .scroll{overflow:auto;border:1px solid var(--line);border-radius:14px}
-    table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
-    th,td{padding:10px 14px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
-    tbody tr:last-child td{border-bottom:0}
-    th{background:#f0f3f9;color:var(--navy);font-weight:700;font-size:13px}
-    .scroll thead th{position:sticky;top:0;z-index:2}
-    th:first-child,td:first-child{text-align:center}
-    th.y{background:#fdefd3;color:#7a5312}
-    tbody tr:hover td{background:#fafbfd}
-    .stick td:first-child{position:sticky;left:0;z-index:1;background:#fff;border-right:1px solid var(--line)}
-    .stick thead th:first-child{left:0;z-index:3;border-right:1px solid var(--line)}
-    .stick tbody tr:hover td:first-child{background:#fafbfd}
-    .stick tr.sel td{background:#fff8ec}
-    .stick tr.be td{background:#eefaf4}
-    #cmpTable td:first-child{text-align:left}
-    #cmpTable td:first-child b{display:inline-flex;align-items:center;gap:8px}
-    .stick td.hint,#cmpTable td.hint{text-align:center;color:#9aa5b8;padding:28px;border-right:0;position:static}
-    #svTable td{padding:3px 6px}
-    #svTable td:first-child{color:var(--muted);font-weight:600}
-    #svTable input{border:1px solid transparent;text-align:right;padding:7px 8px;background:transparent}
-    #svTable input:hover{border-color:var(--line)}
-    #svTable input:focus{background:#fff;border-color:var(--gold)}
-    .badge{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--pos);padding:1px 7px;border-radius:99px;margin-left:6px;vertical-align:middle}
-    .btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer;color:var(--navy);font-weight:600;transition:.15s;font-family:inherit}
-    .btn:hover{border-color:var(--gold);color:var(--gold-d);background:#fff8ec}
-    .btn.primary{background:linear-gradient(135deg,#eeae48,#d18a2a);color:#1a1f33;border:0;padding:13px 26px;font-size:15px;font-weight:700;border-radius:12px;box-shadow:0 6px 16px rgba(196,127,34,.35)}
-    .btn.primary:hover{filter:brightness(1.06);color:#1a1f33;transform:translateY(-1px)}
-    .btn.gold{background:var(--gold);color:#1a1f33;border-color:var(--gold);padding:10px 22px;font-size:14px;font-weight:700}
-    .btn.gold:hover{background:#f0b558;color:#1a1f33}
-    .note{font-size:12.5px;color:var(--muted)}
-    .pos{color:var(--pos);font-weight:600}.neg{color:var(--neg);font-weight:600}
-    .sub{display:block;font-size:12px;font-weight:400;color:var(--muted)}
-    details{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:4px 16px;background:var(--soft)}
-    details[open]{padding-bottom:16px}
-    summary{cursor:pointer;font-weight:600;color:var(--navy);padding:10px 0;font-size:14px}
-    details .scroll{background:#fff}
-    .disc{font-size:12.5px;color:var(--muted);line-height:1.9}
-    footer{text-align:center;color:var(--muted);font-size:12px;padding:6px 0 30px}
+    /* ---------- 主表格（每年實繳保費／方案比較） ---------- */
+    .scroll{overflow:auto;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 14px rgba(20,26,46,.05)}
+    .tbl{border-collapse:separate;border-spacing:0;width:100%;min-width:640px;font-size:14px;font-variant-numeric:tabular-nums}
+    .tbl th,.tbl td{padding:12px 14px;text-align:right;vertical-align:middle;line-height:1.7}
+    .tbl th{background:var(--navy);color:#e9edf6;font-weight:700;font-size:12.5px;letter-spacing:1px;line-height:1.5;white-space:nowrap;border-right:1px solid rgba(255,255,255,.08)}
+    .tbl th:last-child{border-right:0}
+    .tbl th:first-child,.tbl td:first-child{text-align:center}
+    .tbl th.l,.tbl td.l{text-align:left}
+    .tbl th.y{background:linear-gradient(135deg,#eeae48,#d18a2a);color:#1a1f33}
+    .tbl td{border-bottom:1px solid var(--line);transition:background .15s}
+    .tbl tbody tr:last-child td{border-bottom:0}
+    .tbl tbody tr:nth-child(even) td{background:#fafbfd}
+    .tbl td.yr span{display:inline-block;background:#eef1f8;color:var(--navy);font-weight:700;font-size:13px;border-radius:99px;padding:3px 13px;line-height:1.6}
+    .tbl td.ded{color:var(--neg);font-weight:700;white-space:nowrap}
+    .tbl td.na{color:#b3bccb;font-weight:400}
+    .tbl td.pay{background:#fffaf0;color:var(--navy);font-weight:800;font-size:15px;white-space:nowrap;border-left:1px solid #f5e6c4}
+    .tbl tbody tr:nth-child(even) td.pay{background:#fff6e4}
+    .tbl td.pc{font-weight:800;color:var(--gold-d)}
+    .tbl tbody tr:not(.tot):hover td{background:#fff8ec}
+    .tbl tbody tr:not(.tot):hover td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+    .tbl tbody tr:not(.tot):hover td.pay{background:#fdefd3}
+    .tbl tbody tr.tot td{background:#fdf3df;font-weight:800;color:var(--navy);border-top:2px solid var(--gold)}
+    .tbl tbody tr.tot td.yr span{background:var(--navy);color:var(--gold2);letter-spacing:2px}
+    .tbl tbody tr.tot td.ded{color:var(--neg)}
+    .tbl tbody tr.tot td.pay{background:#fdefd3;color:#7a5312;font-size:17px}
 
-    /* ---------- 客戶報告（預覽模式：body.rpmode） ---------- */
-    #report,#rpBar{display:none}
-    body.rpmode>header,body.rpmode>main{display:none}
-    body.rpmode #rpBar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;position:sticky;top:0;z-index:10;background:var(--navy);padding:10px 16px}
-    #rpBar span{font-size:12.5px;color:#c6ccdb}
-    body.rpmode #report{display:block;background:#fff;max-width:820px;margin:18px auto 40px;padding:36px 40px;border-radius:6px;box-shadow:0 8px 24px rgba(20,26,46,.12);overflow:hidden}
-    #report .rp-head{display:table;width:100%;border-bottom:3px solid var(--gold);margin-bottom:12px}
-    #report .rp-head>div{display:table-cell;vertical-align:bottom;padding-bottom:10px}
-    #report .rp-t{font-size:22pt;font-weight:700;color:var(--navy);letter-spacing:1px;line-height:1.3}
-    #report .rp-s{font-size:9pt;color:var(--gold-d);letter-spacing:2.5px;margin-top:2px}
-    #report .rp-head>.rp-meta{font-size:9pt;text-align:right;line-height:1.7;color:#44506a;padding-left:12px}
-    #report .rp-h{font-size:12pt;font-weight:700;color:var(--navy);margin:16px 0 8px;padding-left:8px;border-left:4px solid var(--gold);line-height:1.3}
-    #report .rp-p{font-size:10pt;line-height:1.75;margin-bottom:8px}
-    #report .rp-n{font-size:8.5pt;color:var(--muted);line-height:1.6;margin-top:6px}
-    #report .rp-leg{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:9pt;margin-top:6px}
-    #report .rp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px;margin-top:10px}
-    #report .rp-k{border:1px solid var(--line);border-radius:6px;padding:7px 8px;background:var(--soft);min-width:0}
-    #report .rp-k small{display:block;font-size:7.5pt;color:var(--muted);line-height:1.4}
-    #report .rp-k b{display:block;font-size:10pt;color:var(--navy);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.4}
-    #report .rp-k.hl{border:1.5px solid var(--gold);background:#fdf3df}
-    #report .rp-rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-    #report .rp-r{border:1px solid var(--line);border-top:3px solid var(--c);border-radius:6px;padding:8px 10px;break-inside:avoid;min-width:0}
-    #report .rp-r .nm{font-size:9pt;font-weight:700;color:var(--c);display:block}
-    #report .rp-r b{font-size:12pt;color:var(--navy);display:block;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-    #report .rp-r small{font-size:8.5pt;color:var(--muted)}
-    #report .rp-kv{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px;font-size:8.5pt;color:var(--muted);padding:4px 0;border-top:1px dashed var(--line)}
-    #report .rp-kv:first-of-type{margin-top:5px}
-    #report .rp-r .rp-kv b{font-size:10pt;display:inline}
-    #report .rp-r .rp-kv b.pos{color:var(--pos)}
-    #report .rp-r .rp-kv b.neg{color:var(--neg)}
-    #report .rp-tw{overflow-x:auto}
-    #report table{border-collapse:collapse;font-size:8.5pt}
-    #report th,#report td{padding:4px 6px;border-bottom:1px solid var(--line)}
-    #report th{font-size:8pt;border-bottom:1.5px solid var(--navy)}
-    #report tr{break-inside:avoid}
-    #report tbody tr:hover td{background:transparent}
-    #report .rp-dt{margin-top:10px;border:1px solid var(--line)}
-    #report .rp-dt th{text-align:center;padding:5px 6px;border-bottom:0;color:var(--navy)}
-    #report .rp-dt th.hd{background:var(--navy);color:#fff;vertical-align:middle;font-size:8.5pt}
-    #report .rp-dt th.sc{color:#fff;font-size:8.5pt}
-    #report .rp-dt td.yr{font-weight:700;color:var(--navy);text-align:center}
-    #report .rp-dt .gl{border-left:1px solid #cfd6e3}
-    #report .rp-dt tbody tr:nth-child(even) td{background:#f7f9fc}
-    #report .rp-dt tbody tr td.bez{background:#dff3e8;font-weight:700}
-    #report .rp-key{display:inline-block;width:10px;height:10px;border-radius:2px;background:#dff3e8;border:1px solid #b5dfc8;vertical-align:-1px;margin-right:4px}
-    #report .rp-avoid{break-inside:avoid}
-    #report ul{margin:0;padding:0;list-style:none}
-    #report li{font-size:9pt;line-height:1.65;margin-bottom:3px;padding-left:12px;position:relative}
-    #report li::before{content:"•";position:absolute;left:0;color:var(--gold)}
-    #report .rp-foot{margin-top:14px;padding-top:8px;border-top:1px solid var(--line);font-size:8pt;color:var(--muted);line-height:1.6}
-
-    @media(max-width:820px){
-      .split{grid-template-columns:1fr}
-      .split .grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-    }
+    .note{font-size:12.5px;color:var(--mut);margin-top:8px;line-height:1.7}
+    .sumbox{margin-top:22px;background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:14px 16px}
+    .sumbox .bar{margin-bottom:8px;justify-content:space-between}
+    .sumbox .bar b::before{display:none}
+    .sumtxt{white-space:pre-wrap;font-size:14px;line-height:1.9}
+    summary{cursor:pointer;font-weight:800;font-size:17px;color:var(--navy);letter-spacing:.5px}
+    textarea{height:260px;font-family:Menlo,Consolas,monospace;font-size:12px;margin:12px 0;background:var(--soft)}
+    footer{font-size:12px;color:var(--mut);text-align:center;padding:6px 20px 34px}
     @media(max-width:600px){
-      header{padding:18px 18px 92px}
+      header{padding:24px 18px 92px}
       header h1{font-size:30px;letter-spacing:1px}
       .eyebrow{font-size:10.5px;letter-spacing:4px}
       .lead{font-size:14px}
-      .lang button{padding:6px 14px;font-size:13px}
-      .card{padding:18px;border-radius:18px}.step .seg{margin-left:0}
+      .meta{min-width:0;flex:1 1 100%}
+      section{padding:18px;border-radius:18px}
       .grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-      .kpi b{font-size:17px}th,td{padding:8px 10px}
+      h2{font-size:19px}
+      input.pname{font-size:19px}
+      .card b{font-size:18px}
+      .tbl th,.tbl td{padding:10px}
+      .th-bar b,.bd-h span,.sumbox .bar b{font-size:15px}
     }
-    @media screen and (max-width:700px){
-      body.rpmode #report{padding:20px 16px;margin:10px 8px 30px}
-      #report .rp-t{font-size:17pt}
-    }
-    @page{size:A4;margin:0}
+
+    /* ===== PDF 範本（平時放在畫面外；列印時才顯示。直向 794×1123px，橫向 1123×794px） ===== */
+    #pdfWrap{position:absolute;left:-10000px;top:0}
+    .pp,.pm{font-family:"PingFang HK","Microsoft JhengHei","Noto Sans TC","Heiti TC",sans-serif;line-height:1.45;color:#0f172a}
+    .pp{width:794px;height:1123px;background:#fff;display:flex;flex-direction:column;overflow:hidden}
+    .pp.ls{width:1123px;height:794px}
+    .pm{width:702px}
+    .pm.ls{width:1031px}
+    .pb{padding-bottom:13px}
+    .pp-head{height:100px;flex:none;background:#0f172a;color:#fff;padding:0 46px;display:flex;justify-content:space-between;align-items:center;gap:24px}
+    .pp-hl{flex:1;min-width:0}
+    .pp-eye{font-size:10.5px;letter-spacing:3px;color:#fcd34d}
+    .pp-title{font-size:23px;font-weight:700;letter-spacing:1px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pp-subt{font-size:11px;color:#cbd5e1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pp-date{flex:none;text-align:right;border-left:3px solid #f59e0b;padding-left:14px}
+    .pp-date small{display:block;font-size:10.5px;color:#cbd5e1}
+    .pp-date b{display:block;font-size:16px}
+    .pp-gold{height:5px;flex:none;background:#f59e0b}
+    .pp-body{flex:1;padding:16px 46px 0;overflow:hidden}
+    .pp-foot{flex:none;height:50px;margin:0 46px;border-top:1px solid #cbd5e1;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:9px;color:#64748b;line-height:1.5}
+    .pp-foot span:last-child{flex:none;font-weight:700;color:#0f172a;font-size:9.5px}
+    .pp-cards{display:flex;gap:8px}
+    .pp-cards div{flex:1;height:66px;border:1px solid #e2e8f0;border-top:3px solid #0f172a;border-radius:8px;background:#f8fafc;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:0 6px}
+    .pp-cards div.hi{background:#fffbeb;border-color:#fcd34d;border-top-color:#b45309}
+    .pp-cards small{font-size:10px;color:#64748b}
+    .pp-cards b{font-size:17px;line-height:1.25;margin-top:2px}
+    .pp-cards .hi b{color:#b45309}
+    .pp-sec{font-size:13.5px;font-weight:700;line-height:22px;border-left:5px solid #f59e0b;padding-left:10px;margin:0 0 8px}
+    .pp-info{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #e2e8f0;border-left:1px solid #e2e8f0;font-size:11.5px}
+    .pp-info>div{display:flex;align-items:center;gap:10px;padding:5px 10px;border-right:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0}
+    .pp-info>div.w{grid-column:1/3}
+    .pp-info small{flex:none;width:84px;font-size:10.5px;color:#64748b}
+    .pp-info b{font-weight:700}
+    .pp-t{width:100%;border-collapse:collapse;font-size:11.5px}
+    .pp-t th{background:#1e293b;color:#fff;font-weight:700;font-size:10.5px;padding:6px 8px;text-align:center;border:1px solid #fff;line-height:1.35}
+    .pp-t td{padding:5px 8px;text-align:center;border-bottom:1px solid #e2e8f0;line-height:1.5;vertical-align:middle}
+    .pp-t tr.z td{background:#f8fafc}
+    .pp-t td.l{text-align:left;font-weight:700}
+    .pp-t td.r{text-align:right}
+    .pp-t td.b{font-weight:700}
+    .pp-t td.d{color:#dc2626;font-weight:700}
+    .pp-t td.p{background:#fff7ed;color:#9a3412;font-weight:700}
+    .pp-t tr.tot td{background:#fef3c7;font-weight:700;border-top:2px solid #f59e0b}
+    .pp-t tr.tot td.g{color:#b45309;font-size:13.5px}
+    .pp-t td.h{background:#f1f5f9;text-align:left;font-weight:700}
+    .pp-t tr.tot td.h{background:#fef3c7}
+    .pp-t td small{font-size:10px;color:#64748b;font-weight:400}
+    .pp-tag{display:inline-block;font-size:10.5px;font-weight:700;color:#92400e;background:#fef3c7;border-radius:99px;padding:1px 9px}
+    .pp-t tr.tot .pp-tag{background:#fff}
+    .pp-sum{border:1px solid #e2e8f0;border-left:4px solid #f59e0b;border-radius:8px;background:#f8fafc;padding:9px 14px;font-size:11.5px;line-height:1.75}
+    .pp-sum .t{font-weight:700;color:#b45309}
+    .pp-sum .tt{font-weight:700;font-size:13px;margin-top:5px;padding-top:5px;border-top:1px dashed #cbd5e1}
+    .pp-note{font-size:9.5px;color:#64748b;line-height:1.5;margin-top:6px}
+
+    /* ===== 列印（向量 PDF）：只顯示 #pdfWrap 內的頁面 ===== */
     @media print{
-      html,body{background:#fff;height:auto!important;overflow:visible!important}
-      #rpBar,body.rpmode #rpBar{display:none!important;position:static!important}
-      body.rpmode #report{max-width:none;margin:0;padding:14mm 12mm 12mm;border-radius:0;box-shadow:none;overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-      #report .rp-tw{overflow:visible}
+      @page{size:A4 portrait;margin:0}
+      @page land{size:A4 landscape;margin:0}
+      html,body{margin:0!important;padding:0!important;background:#fff!important}
+      body>*:not(#pdfWrap){display:none!important}
+      #pdfWrap{position:static!important}
+      #pdfWrap .pp{width:210mm;height:296mm;break-after:page;page-break-after:always;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      #pdfWrap .pp.ls{width:297mm;height:209mm;page:land}
+      #pdfWrap .pp:last-child{break-after:auto;page-break-after:auto}
+      #pdfWrap.fit .pp.ls{page:auto;zoom:.7}
     }
   </style>
   </head>
   <body>
   <header>
-    <div class="inner">
-      <div class="top">
-        <div class="lang noi18n" id="langSeg">
-          <button data-lang="tc" class="on">繁體</button>
-          <button data-lang="sc">简体</button>
-        </div>
-      </div>
-      <div class="eyebrow noi18n">PREMIUM FINANCING CALCULATOR</div>
-      <h1>保費融資<em>計算器</em></h1>
-      <p class="lead">上載保單建議書（繁體或簡體），自動讀取總保費及逐年現金價值，一次比較低、中、高三個利率情境的回報，並匯出客戶報告。</p>
+    <div class="hd">
+      <div class="eyebrow">PREMIUM OFFER CALCULATOR</div>
+      <h1>保費優惠<em>計算器</em></h1>
+      <p class="lead">輸入保費，即時計算保費回贈、預繳優惠及電子保費現金券，一次比較多個方案，並匯出 PDF 或 Excel 給客戶。</p>
+      <div id="ver" class="metas"></div>
     </div>
   </header>
-
   <main>
-    <!-- 1 保單、現金價值與融資設定 -->
-    <section class="card">
-      <h2><span class="num">1</span>保單與融資設定</h2>
-
-      <div class="step first">
-        <span class="tag">第一步</span><b>上載保單建議書</b>
-        <small>選填・自動填寫總保費、首日退保價值及逐年現金價值；亦可略過，直接在下方手動輸入</small>
-      </div>
-      <div class="drop" id="drop">
-        <span class="ico" id="dropIco">📄</span>
-        <b id="dropTitle">點擊此處選擇檔案，或直接將檔案拖放至此</b>
-        <small>支援 PDF / Excel / CSV / TXT（繁體或簡體建議書均可）・ 檔案只會在您的裝置內解析，不會上傳</small>
-        <input type="file" id="file" accept=".pdf,.xlsx,.xls,.csv,.txt" hidden>
-      </div>
-      <div class="exopts">
-        <label>只匯入至第 <input type="text" id="exLimit" value="10" inputmode="numeric"> 年</label>
-        <label><input type="checkbox" id="exSet" checked> 同時更新「總保費」及「首日退保價值」</label>
-      </div>
-      <div class="status" id="exStatus"></div>
-
-      <div class="step">
-        <span class="tag">第二步</span><b>核對保單資料及現金價值</b>
-        <div class="seg" id="curSeg">
-          <button data-cur="USD" class="on">US$ 美元</button>
-          <button data-cur="HKD">HK$ 港元</button>
-        </div>
-        <div class="fx">匯率 USD:HKD <input id="fx" value="7.8" inputmode="decimal"></div>
-      </div>
-      <div class="split">
-        <div>
-          <h3>保單資料</h3>
-          <div class="grid">
-            <div><label>總保費</label><div class="in"><span class="pre cs">US$</span><input id="premium" class="money" inputmode="decimal" placeholder="請輸入"></div></div>
-            <div><label>首日退保價值</label><div class="in"><span class="pre cs">US$</span><input id="sv0" class="money" inputmode="decimal" placeholder="請輸入"></div></div>
-            <div><label>保費回贈（總保費）</label><div class="in"><input id="rebate" inputmode="decimal" placeholder="留空 = 沒有回贈"><span class="suf">%</span></div><span class="calc" id="rebateAmt"></span></div>
-            <div><label>分紅實現率</label><div class="in"><input id="div" inputmode="decimal" placeholder="留空 = 100%"><span class="suf">%</span></div></div>
-          </div>
-        </div>
-        <div>
-          <h3>逐年現金價值<button class="btn" id="clearRows">清空表格</button></h3>
-          <div class="scroll" style="max-height:372px">
-            <table id="svTable">
-              <thead><tr><th style="width:80px">保單年度</th><th>保證現金價值（可留空）</th><th>總現金價值（預期）</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-          <p class="note" style="margin-top:8px">可直接輸入，或從 Excel 複製多行後貼上；只需填寫需要分析的年份。</p>
-        </div>
-      </div>
-
-      <div class="step">
-        <span class="tag">第三步</span><b>融資安排及利率情境</b>
-      </div>
-      <div class="grid">
-        <div><label>貸款銀行</label><input id="bank" placeholder="選填"></div>
-        <div><label>借貸成數 LTV</label><div class="in"><input id="ltv" inputmode="decimal" placeholder="請輸入"><span class="suf">%</span></div></div>
-        <div><label>每年手續費（貸款額）</label><div class="in"><input id="annualFee" inputmode="decimal" placeholder="留空 = 無"><span class="suf">%</span></div></div>
-        <div><label>一次性手續費</label><div class="in"><span class="pre cs">US$</span><input id="onceFee" class="money" inputmode="decimal" placeholder="留空 = 無"></div></div>
-      </div>
-      <div class="grid" style="margin-top:16px">
-        <div class="rate" style="--c:#0a8f5b"><label>情境 A・低</label><div class="in"><input id="r1" inputmode="decimal" placeholder="請輸入"><span class="suf">%</span></div></div>
-        <div class="rate" style="--c:#c47f22"><label>情境 B・中</label><div class="in"><input id="r2" inputmode="decimal" placeholder="請輸入"><span class="suf">%</span></div></div>
-        <div class="rate" style="--c:#d6453d"><label>情境 C・高</label><div class="in"><input id="r3" inputmode="decimal" placeholder="請輸入"><span class="suf">%</span></div></div>
-      </div>
-
-      <div class="kpis">
-        <div class="kpi"><small>貸款總額</small><b id="kLoan">—</b></div>
-        <div class="kpi"><small>自付總額</small><b id="kSelf">—</b></div>
-        <div class="kpi"><small>保費回贈（優惠金額）</small><b id="kRebate">—</b></div>
-        <div class="kpi hl"><small>實付總額</small><b id="kNetPay">—</b></div>
-        <div class="kpi"><small>槓桿（總保費 ÷ 實付）</small><b id="kLev">—</b></div>
+    <section>
+      <div id="loadMsg" class="warn" style="display:none"></div>
+      <div class="bar" style="margin:0">
+        <label>貨幣</label>
+        <select id="cur" style="width:110px"></select>
+        <button class="btn" id="addPlan">＋ 新增方案</button>
+        <button class="btn dark" id="pdf" style="margin-left:auto">⬇ 匯出 PDF</button>
+        <button class="btn dark" id="exp">⬇ 匯出 Excel</button>
       </div>
     </section>
 
-    <!-- 2 利率比較 -->
-    <section class="card">
-      <h2><span class="num">2</span>利率情境比較<span class="chip" id="bankLabel"></span></h2>
-      <div class="scroll stick"><table id="cmpTable"></table></div>
+    <nav id="nav" class="nav"></nav>
+
+    <div id="plans"></div>
+
+    <section id="cmpSec">
+      <div class="chead">
+        <h2>方案比較<i>COMPARISON</i></h2>
+        <button class="btn alt sm" id="cpCmp">複製對比</button>
+      </div>
+      <div class="scroll"><table id="cmp" class="tbl"></table></div>
     </section>
 
-    <!-- 3 明細 -->
-    <section class="card">
-      <h2><span class="num">3</span>每年回報明細</h2>
-      <div class="toolbar">
-        <div class="seg" id="scSeg"></div>
-      </div>
-      <div class="kpis" style="margin:0 0 18px">
-        <div class="kpi hl"><small>年利息</small><b id="rYear">—</b></div>
-        <div class="kpi hl"><small>月利息</small><b id="rMonth">—</b></div>
-        <div class="kpi"><small>最早回本（已填寫年份中）</small><b id="rBE">—</b></div>
-      </div>
-      <div class="scroll stick" style="max-height:560px">
-        <table id="resTable">
-          <thead><tr>
-            <th>保單年度</th><th>總現金價值</th><th>貸款總額</th><th>貸款總利息</th><th>還款後剩餘現金價值</th><th class="y">淨收益</th><th class="y">淨收益%</th><th>IRR</th>
-          </tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
+    <section>
       <details>
-        <summary>展開逐年現金流明細（每欄 = 於該年退保）</summary>
-        <div class="scroll stick" style="max-height:560px"><table id="cfTable"></table></div>
+        <summary>⚙️ 優惠規則（每期更新）</summary>
+        <p style="font-size:13px;color:#6c778c">修改或貼上新規則後按「套用」即時生效（只限本次開啟）。要永久更新，請更換 GitHub 同一資料夾內的 <b>rebate.json</b>（保費回贈）、<b>prepay.json</b>（預繳優惠）和 <b>coupon.json</b>（電子保費現金券）。</p>
+        <textarea id="rulesTxt" spellcheck="false"></textarea>
+        <div class="bar" style="margin:0">
+          <button class="btn sm" id="applyRules">套用</button>
+          <button class="btn alt sm" id="resetRules">還原內置規則</button>
+          <button class="btn alt sm" id="dlRebate">下載 rebate.json</button>
+          <button class="btn alt sm" id="dlPrepay">下載 prepay.json</button>
+          <button class="btn alt sm" id="dlCoupon">下載 coupon.json</button>
+          <input type="file" id="rulesFile" accept=".json" style="display:none">
+          <button class="btn alt sm" id="upRules">匯入規則檔</button>
+          <span id="rulesMsg" style="font-size:13px;color:#c47f22"></span>
+        </div>
       </details>
     </section>
-
-    <!-- 4 匯出 -->
-    <section class="card">
-      <h2><span class="num">4</span>匯出客戶報告</h2>
-      <div class="toolbar" style="margin:0">
-        <button class="btn primary" id="exportPdf">預覽及匯出 PDF 報告</button>
-        <span class="note">按下後會先顯示報告預覽，確認內容後再按「列印 / 儲存為 PDF」。報告語言與頁面右上角所選的繁體／簡體一致。</span>
-      </div>
-      <div class="status err" id="rpStatus" style="margin:14px 0 0"></div>
-    </section>
-
-    <section class="card">
-      <h2>計算說明</h2>
-      <div class="disc">
-        ・貸款總額 = 首日退保價值 × LTV；自付總額 = 總保費 − 貸款總額。<br>
-        ・保費回贈 = 總保費 × 回贈 %；實付總額 = 自付總額 − 保費回贈 + 一次性手續費。<br>
-        ・年利息 = 貸款總額 ×（貸款利率 + 每年手續費）；月利息 = 年利息 ÷ 12；貸款總利息 = 年利息 × 年數（只償還利息，退保時清還本金）。<br>
-        ・還款後剩餘現金價值 = 總現金價值 − 貸款總額 − 貸款總利息；淨收益 = 剩餘現金價值 − 實付總額；淨收益% = 淨收益 ÷ 實付總額。<br>
-        ・IRR 以年度現金流計算：第 0 年實付、其後每年支付利息、退保年取回（現金價值 − 貸款 − 當年利息）。<br>
-      </div>
-    </section>
-    <footer>保費融資計算器 · 所有計算及檔案解析均在您的瀏覽器內完成，不會上傳任何資料</footer>
   </main>
-
-  <!-- 報告預覽 -->
-  <div id="rpBar">
-    <button class="btn" id="rpBack">← 返回修改</button>
-    <button class="btn gold" id="rpPrint">列印 / 儲存為 PDF</button>
-    <span>以下為報告預覽，列印時不會包括此列</span>
-  </div>
-  <div id="report"></div>
+  <footer>本工具只供參考，優惠以保險公司最新公佈的條款及細則和最終批核為準。</footer>
+  <div id="pdfWrap"></div>
 
   <script>
   const $ = id => document.getElementById(id);
-  const INIT_ROWS = 10;
-  const BASE_TITLE = '保費融資計算器｜多利率情境回報分析';
-  let cur = 'USD', scenario = 0, lang = 'tc';
-
-  /* ---------- 繁簡轉換 ---------- */
-  // 先換用語，再逐字轉換
-  const PHRASES = [['檔案','文件'],['上載','上传'],['匯出','导出'],['匯入','导入'],['列印','打印'],['儲存','保存'],
-    ['網絡','网络'],['連線','连接'],['程式庫','程序库'],['裝置','设备'],['支援','支持'],['貼上','粘贴'],['設定','设置'],['一次過','一次性']];
-  const T2S = {};
-  ('費费 資资 計计 報报 載载 單单 議议 書书 選选 動动 寫写 總总 價价 現现 過过 輸输 點点 擊击 處处 擇择 檔档 將将 會会 裝装 內内 傳传 匯汇 滙汇 '+
-   '時时 對对 贈赠 沒没 紅红 實实 請请 證证 預预 從从 複复 製制 後后 貼贴 貸贷 銀银 數数 續续 額额 無无 優优 槓杠 桿杆 較较 細细 還还 餘余 淨净 '+
-   '開开 欄栏 於于 該该 戶户 覽览 顯显 確确 認认 儲储 為为 說说 與与 責责 聲声 償偿 當当 瀏浏 檢检 網网 絡络 連连 線线 試试 屬属 掃扫 圖图 讀读 '+
-   '個个 設设 貨货 幣币 換换 經经 齡龄 標标 碼码 護护 敗败 際际 約约 間间 須须 佔占 綠绿 項项 風风 險险 並并 隨随 場场 減减 虧亏 損损 僅仅 繳缴 '+
-   '條条 調调 擔担 準准 參参 構构 產产 錯错 誤误 體体 簡简 頁页 種种 兩两 發发 應应 據据 歲岁 觀观 樂乐 驟骤 豐丰 東东 亞亚 華华 僑侨 創创 興兴 '+
-   '國国 農农 業业 眾众 財财 務务 聯联 導导 轉转 語语 稱称 記记 結结 訂订 長长 門门 見见 馬马 萬万 億亿 雙双 幾几 樣样 這这 來来 別别 讓让 買买 '+
-   '賣卖 關关 閉闭 問问 題题 視视 劃划 壽寿 終终 誠诚 衛卫 環环').split(' ').forEach(p=>{ T2S[p[0]] = p[1]; });
-  const toSC = s => { PHRASES.forEach(p=>{ s = s.split(p[0]).join(p[1]); }); let o = ''; for(const ch of s) o += T2S[ch] || ch; return o; };
-  const loc = s => lang==='sc' ? toSC(s) : s;
-
-  function locText(n){
-    const p = n.parentElement;
-    if(!p || p.closest('script,style,.noi18n')) return;
-    if(lang==='sc'){
-      if(n._sc !== n.nodeValue){ n._tc = n.nodeValue; n._sc = toSC(n._tc); if(n._sc !== n._tc) n.nodeValue = n._sc; }
-    } else if(n._tc != null && n.nodeValue === n._sc){ n.nodeValue = n._tc; }
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const num = s => { const v = parseFloat(String(s == null ? '' : s).replace(/[,\s$]/g, '')); return isNaN(v) ? 0 : v; };
+  const f0 = v => Math.round(v).toLocaleString('en-US');
+  const f2 = v => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const r2 = v => Math.round(v * 100) / 100;
+  const fl = v => Math.floor(v + 1e-6);
+  // 金額輸入欄：輸入時自動加千位逗號（例如 100,000）
+  const MONEY = ['prem', 'levy', 'coupon'];
+  function fmtIn(s) {
+    s = String(s).replace(/[^\d.]/g, '');
+    const i = s.indexOf('.');
+    const a = (i < 0 ? s : s.slice(0, i)).replace(/^0+(?=\d)/, '');
+    const b = i < 0 ? '' : '.' + s.slice(i + 1).replace(/\./g, '');
+    return a.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + b;
   }
-  function localize(root){
-    if(root.nodeType === 3){ locText(root); return; }
-    if(root.nodeType !== 1) return;
-    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [];
-    while(w.nextNode()) list.push(w.currentNode);
-    list.forEach(locText);
-    const phs = [...root.querySelectorAll('[placeholder]')];
-    if(root.hasAttribute('placeholder')) phs.push(root);
-    phs.forEach(el=>{
-      if(el.dataset.ph == null) el.dataset.ph = el.getAttribute('placeholder');
-      el.setAttribute('placeholder', loc(el.dataset.ph));
+  const CUR_NAME = { 'US$': '美元', 'HK$': '港元' };
+  const NUMS = '一二三四五六七八九十';
+  const TH = ['保單年度', '原保費（包括保費徵費）', '優惠／回贈詳情', '扣減金額（整數）', '實繳保費'];
+  const CH = ['方案', '產品', '保費金額', '總原保費', '總優惠', '實繳總額', '總優惠百分比'];
+  const DISCLAIMER = '本文件只供參考，優惠以保險公司最新公佈的條款及細則和最終批核為準。';
+
+  // ---------- 內置優惠規則（後備；正常情況由 rebate.json、prepay.json 及 coupon.json 取代）----------
+  // tiers: [最低年度化保費(美元), 基本優惠]；unit: "%" 或 "m"(個月)
+  // sched.mode: once=首個保單週年後一次過；equal=分 n 年平均；steps=按月數分年；upfront=投保時折扣
+  const SAV = [[0,5],[10000,15],[30000,20],[50000,23],[100000,26],[200000,28],[1000000,30]];
+  const SP = [[100000,2],[300000,3],[600000,4],[1000000,5],[2000000,6],[3500000,7]];
+  const CI_EX = [{ label: '已配搭指定儲蓄保險計劃', add: 3 }, { label: '已配搭指定醫療保險計劃', add: 2 }];
+  const CI_XP = { baseAdd: 5, extras: [7, 5], cap: 22, steps: [6, 7] };
+  const ciTerm = (term, years, a, b, xp) => {
+    const t = { term, years, unit: 'm', tiers: [[0,4],[a,4.5],[b,5]], extras: CI_EX, cap: 10, sched: { mode: 'steps', steps: [2, 3] }, end: '2026-12-31' };
+    if (xp) t.xp = CI_XP;
+    return t;
+  };
+  const lifeEx = [{ label: '已配搭指定危疾（投保額達5萬美元）', add: 5 }, { label: '已配搭環宇盈活／財富盈活（年保費達5萬美元）', add: 5 }];
+
+  const DEFAULT_RULES = {
+    version: 'AIA 同心友您推廣活動（2026年第四季）',
+    fx: { 'US$': 1, 'HK$': 7.5 },
+    levy: { rate: 0.001, cap: { 'US$': 12.84, 'HK$': 100 } },
+    // 電子保費現金券：value = 每張面額；per = 每張所需年度化保費；only = 只適用的產品 id；
+    // cap = 每張保單扣減上限；spFactor = 一次性繳付保費的年度化比例（10%）；end = 規則有效期（過期會提示更新）
+    coupon: {
+      version: '2026 電子保費現金券',
+      end: '2026-12-31',
+      spFactor: 0.1,
+      cap: { 'US$': 2925, 'HK$': 22500 },
+      types: [
+        { name: '10,000港元券', value: { 'US$': 1250, 'HK$': 10000 }, per: { 'US$': 12500, 'HK$': 100000 } },
+        { name: '500港元券', value: { 'US$': 63, 'HK$': 500 }, per: { 'US$': 625, 'HK$': 5000 } },
+        { name: '200港元券', value: { 'US$': 25, 'HK$': 200 }, per: { 'US$': 250, 'HK$': 2000 }, only: ['medical'] }
+      ]
+    },
+    // 預繳保費保證優惠息率：options 的 n = 預繳保費期；tiers = [最低年繳保費(美元), 保證年利率%]
+    prepay: {
+      version: '預繳保費保證優惠息率（2026年11月）',
+      end: '2026-11-30',
+      products: ['yingyu', 'huanyu', 'caifu'],
+      termYears: 5,
+      currencies: ['US$'],
+      options: [ { n: 1, tiers: [[0, 4.8]] }, { n: 4, tiers: [[0, 4.3], [200000, 4.5]] } ]
+    },
+    products: [
+      { id: 'yingyu', name: '儲蓄 - 盈御多元貨幣儲蓄保險計劃3', terms: [
+        { term: '5年', years: 5, unit: '%', tiers: SAV, extras: [{ label: '已配搭指定危疾／優悅年金', add: 3 }], cap: 33, sched: { mode: 'once' }, end: '2026-11-30' },
+        { term: '10年', years: 10, unit: '%', tiers: SAV, extras: [{ label: '已配搭指定危疾／優悅年金', add: 3 }], cap: 33, sched: { mode: 'once' }, end: '2026-11-30' },
+        { term: '一次性繳付', years: 1, unit: '%', tiers: SP, sched: { mode: 'upfront' }, end: '2026-11-30' } ] },
+      { id: 'huanyu', name: '儲蓄 - 環宇盈活儲蓄保險計劃', terms: [
+        { term: '5年', years: 5, unit: '%', tiers: SAV, extras: [{ label: '已配搭指定危疾／活然人生／優悅年金', add: 3 }], cap: 33, sched: { mode: 'once' }, end: '2026-11-30' },
+        { term: '一次性繳付', years: 1, unit: '%', tiers: SP, sched: { mode: 'upfront' }, end: '2026-11-30' } ] },
+      { id: 'caifu', name: '儲蓄 - 財富盈活儲蓄保險計劃', terms: [
+        { term: '5年', years: 5, unit: '%', tiers: [[50000,21],[100000,24],[200000,26],[1000000,28]], extras: [{ label: '已配搭指定危疾／活然人生／優悅年金', add: 3 }], cap: 31, sched: { mode: 'once' }, end: '2026-11-30' },
+        { term: '一次性繳付', years: 1, unit: '%', tiers: [[500000,3],[600000,4],[1000000,5],[2000000,6],[3500000,7]], sched: { mode: 'upfront' }, end: '2026-11-30' } ] },
+      { id: 'jianai', name: '儲蓄 - 「簡愛‧延續」儲蓄保險計劃5', terms: [
+        { term: '5年', years: 5, unit: '%', tiers: [[0,5],[10000,6],[30000,7],[50000,8],[100000,10]], sched: { mode: 'once' }, end: '2026-11-30' },
+        { term: '10年', years: 10, unit: '%', tiers: [[0,5],[10000,6],[30000,7],[50000,8],[100000,10]], sched: { mode: 'once' }, end: '2026-11-30' },
+        { term: '一次性繳付', years: 1, unit: '%', tiers: [[100000,1],[300000,2],[600000,3],[1000000,4]], sched: { mode: 'upfront' }, end: '2026-11-30' } ] },
+      { id: 'huoran', name: '人壽 - 「活然人生」保險計劃', terms: [
+        { term: '5年', years: 5, unit: '%', tiers: [[0,20],[25000,25],[45000,30]], extras: lifeEx, cap: 40, sched: { mode: 'equal', n: 4 }, end: '2026-12-31' },
+        { term: '30年', years: 30, unit: '%', tiers: [[0,20],[6000,25],[10000,30]], extras: lifeEx, cap: 40, sched: { mode: 'equal', n: 4 }, end: '2026-12-31' } ] },
+      { id: 'aibanhang', name: '危疾 - 「愛伴航」保險計劃2系列', terms: [
+        ciTerm('10年', 10, 8000, 16000, true), ciTerm('18年', 18, 5000, 10000, true), ciTerm('25年', 25, 4000, 8000, true) ] },
+      { id: 'jianzhi', name: '危疾 - 「簡緻‧愛伴航」保險計劃', terms: [
+        ciTerm('10年', 10, 8000, 16000, false), ciTerm('18年', 18, 5000, 10000, false), ciTerm('25年', 25, 4000, 8000, false) ] },
+      { id: 'medical', name: '醫療 - 指定醫療保障（自願醫保／尊耀／睿選）', terms: [
+        { term: '每年續保', years: 0, unit: 'm', tiers: [[0,7]], extras: [{ label: '已配搭指定保險計劃', add: 2 }], cap: 9, sched: { mode: 'steps', steps: [3, 3] }, end: '2026-12-31' } ] },
+      { id: 'protect', name: '保障 - 指定危疾／意外／定期壽險（3個月回贈）', terms: [
+        { term: '按計劃', years: 0, unit: 'm', tiers: [[0,3]], sched: { mode: 'steps', steps: [2, 1] }, end: '2026-12-31' } ] }
+    ]
+  };
+
+  let R = JSON.parse(JSON.stringify(DEFAULT_RULES));
+  let SRC = { rebate: '內置', prepay: '內置', coupon: '內置' };
+  let cur = 'US$';
+  let plans = [];
+  const verTxt = () => (R.version || '') + (R.prepay && R.prepay.version ? '＋' + R.prepay.version : '');
+
+  function newPlan(o) {
+    return Object.assign({ name: '方案' + (plans.length + 1), pid: R.products[0].id, ti: 0, prem: '', levy: '', coupon: '',
+      oName: '其他優惠', oPct: '', ex: [], xp: false, prepay: false, preN: 4, preR: '' }, o || {});
+  }
+  const getProd = p => R.products.find(x => x.id === p.pid) || R.products[0];
+  const getTerm = p => { const pr = getProd(p); return pr.terms[p.ti] || pr.terms[0]; };
+  const isPast = d => new Date() > new Date(d + 'T23:59:59');
+
+  function yrTxt(ys) {
+    const a = Math.min.apply(null, ys), b = Math.max.apply(null, ys);
+    if (a === b) return a === 1 ? '投保時扣減' : '第' + a + '年繳費時扣減';
+    return '第' + a + '至' + b + '年繳費時分期扣減';
+  }
+
+  // ---------- 預繳保費 ----------
+  function prepayOK(p) {
+    const pp = R.prepay;
+    if (!pp || !Array.isArray(pp.options) || !pp.options.length) return false;
+    if (pp.products && !pp.products.includes(getProd(p).id)) return false;
+    if (getTerm(p).years !== (pp.termYears || 5)) return false;
+    if (pp.currencies && !pp.currencies.includes(cur)) return false;
+    return true;
+  }
+  function prepayOpt(p) { const o = R.prepay.options; return o.find(x => x.n === +p.preN) || o[o.length - 1]; }
+  function tierRate(tiers, usd) { let r = 0; tiers.forEach(x => { if (usd >= x[0]) r = x[1]; }); return r; }
+  // 單張算法：每年利息 = 戶口內預繳結餘 × 年利率；結餘 = 上年結餘 + 利息 − 已到期保費（不取整）
+  function prepayInterest(P, n, rate) {
+    const a = []; let B = P * n;
+    for (let k = 0; k < n; k++) { const I = B * rate / 100; a.push(I); B = B + I - P; }
+    return a;
+  }
+
+  // ---------- 電子保費現金券 ----------
+  const hasCoupon = () => !!(R.coupon && Array.isArray(R.coupon.types) && R.coupon.types.length);
+  // 計算最多可用的現金券。ap = 年度化保費
+  // 次序：按 types 的排列（面額由大至小）逐款扣減；每張券用掉 per 的年度化保費；總額不超過每張保單上限
+  function couponMax(p, ap) {
+    const cp = R.coupon, pid = getProd(p).id, cap = (cp.cap || {})[cur] || Infinity;
+    let rem = ap, amt = 0;
+    const n = cp.types.map(t => {
+      const v = (t.value || {})[cur], per = (t.per || {})[cur];
+      if (!(v > 0 && per > 0) || (t.only && !t.only.includes(pid))) return 0;
+      const q = Math.max(0, Math.min(fl(rem / per), fl((cap - amt) / v)));
+      rem -= q * per; amt += q * v;
+      return q;
     });
+    return { n, amt };
   }
-  // 自動轉換其後動態產生的文字（表格、提示、報告等）
-  const mo = new MutationObserver(ms=>{
-    if(lang !== 'sc') return;
-    mo.disconnect();
-    ms.forEach(m=> m.addedNodes.forEach(n=>{ if(n.isConnected) localize(n); }));
-    watch();
-  });
-  const watch = () => mo.observe(document.body, {childList:true, subtree:true});
-  function setLang(l){
-    lang = l === 'sc' ? 'sc' : 'tc';
-    mo.disconnect();
-    document.documentElement.lang = lang==='sc' ? 'zh-Hans' : 'zh-HK';
-    [...$('langSeg').children].forEach(b=> b.classList.toggle('on', b.dataset.lang===lang));
-    localize(document.body);
-    if(!document.body.classList.contains('rpmode')) document.title = loc(BASE_TITLE);
-    try{ localStorage.setItem('pf_lang', lang); }catch(e){}
-    watch();
-  }
+  const couponDesc = n => R.coupon.types.map((t, k) => n[k] ? t.name + '×' + n[k] : '').filter(Boolean).join('、');
 
-  const num = v => { const n = parseFloat(String(v).replace(/[^0-9.\-]/g,'')); return isNaN(n) ? null : n; };
-  const sym = () => cur === 'HKD' ? 'HK$' : 'US$';
-  const money = v => v == null ? '—' : (v < 0 ? '-' : '') + sym() + Math.round(Math.abs(v)).toLocaleString('en-US');
-  const pct = (v, d=2) => v == null || !isFinite(v) ? '—' : (v*100).toFixed(d) + '%';
-  const fmtIn = v => v == null ? '' : Math.round(v).toLocaleString('en-US');
-  const cls = v => v == null ? '' : v >= 0 ? 'pos' : 'neg';
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  function setCur(c){ cur = c; [...$('curSeg').children].forEach(b=>b.classList.toggle('on', b.dataset.cur===c)); }
-
-  /* ---------- 現金價值表 ---------- */
-  const tbody = document.querySelector('#svTable tbody');
-  function addRow(g, e){
-    const row = document.createElement('tr');
-    row.innerHTML = '<td></td><td><input class="money" inputmode="decimal"></td><td><input class="money" inputmode="decimal"></td>';
-    const ins = row.querySelectorAll('input');
-    ins[0].value = fmtIn(g ?? null); ins[1].value = fmtIn(e ?? null);
-    tbody.appendChild(row); renumber();
-  }
-  function renumber(){ [...tbody.rows].forEach((r,i)=> r.cells[0].textContent = i+1); }
-  function getRows(){
-    return [...tbody.rows].map(r=>{ const i=r.querySelectorAll('input'); return {g:num(i[0].value), e:num(i[1].value)}; });
-  }
-  $('clearRows').onclick = ()=>{ tbody.querySelectorAll('input').forEach(i=>i.value=''); update(); };
-
-  tbody.addEventListener('paste', ev=>{
-    const t = ev.target; if(t.tagName!=='INPUT') return;
-    const text = (ev.clipboardData||window.clipboardData).getData('text');
-    const lines = text.replace(/\r/g,'').split('\n').filter(l=>l.trim()!=='');
-    if(lines.length<=1 && !/\t/.test(text)) return;
-    ev.preventDefault();
-    const startRow = t.closest('tr').rowIndex-1, startCol = t.closest('td').cellIndex-1;
-    lines.forEach((line,i)=>{
-      const cells = line.split('\t');
-      while(tbody.rows.length <= startRow+i) addRow();
-      const ins = tbody.rows[startRow+i].querySelectorAll('input');
-      cells.forEach((c,j)=>{ const n=num(c); if(startCol+j<2 && n!=null) ins[startCol+j].value = fmtIn(n); });
-    });
-    update();
-  });
-
-  /* ---------- 檔案提取（支援繁體及簡體建議書） ---------- */
-  const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/';
-  const XLSX_URL = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
-  const SKIP = /悲觀|樂觀|悲观|乐观|pessimistic|optimistic/i;
-  const isAgeWord = s => s==='歲' || s==='岁';
-  const libs = {};
-  const loadScript = src => libs[src] || (libs[src] = new Promise((ok,err)=>{
-    const s = document.createElement('script'); s.src = src; s.onload = ok;
-    s.onerror = ()=>{ delete libs[src]; err(new Error('無法載入解析程式庫，請檢查網絡連線後再試')); };
-    document.head.appendChild(s);
-  }));
-
-  async function readPdf(file){
-    await loadScript(PDFJS+'build/pdf.min.js');
-    pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS+'build/pdf.worker.min.js';
-    const pdf = await pdfjsLib.getDocument({data:await file.arrayBuffer(), cMapUrl:PDFJS+'cmaps/', cMapPacked:true}).promise;
-    const pages = [];
-    for(let p=1; p<=pdf.numPages; p++){
-      const tc = await (await pdf.getPage(p)).getTextContent();
-      const items = tc.items.filter(i=>i.str && i.str.trim())
-        .map(i=>({s:i.str.trim(), x:i.transform[4], y:i.transform[5]}))
-        .sort((a,b)=> b.y-a.y || a.x-b.x);
-      const lines = []; let L = null;
-      items.forEach(it=>{
-        if(!L || Math.abs(L.y-it.y) > 3){ L = {y:it.y, its:[]}; lines.push(L); }
-        L.its.push(it);
-      });
-      pages.push(lines.map(l=> l.its.sort((a,b)=>a.x-b.x).flatMap(i=>i.s.split(/\s+/))));
+  // ---------- 計算 ----------
+  function calc(p) {
+    const prod = getProd(p), t = getTerm(p);
+    const P = num(p.prem), fx = R.fx[cur] || 1, usd = P / fx;
+    const unit = t.unit === 'm' ? '個月' : '%';
+    const useX = !!(t.xp && p.xp);
+    let ti = -1;
+    if (P > 0) t.tiers.forEach((x, i) => { if (usd >= x[0]) ti = i; });
+    let base = 0, ext = 0;
+    if (ti >= 0) {
+      base = t.tiers[ti][1] + (useX ? t.xp.baseAdd : 0);
+      (t.extras || []).forEach((e, j) => { if (p.ex[j]) ext += useX ? t.xp.extras[j] : e.add; });
     }
+    const cap = useX ? t.xp.cap : t.cap;
+    let total = base + ext;
+    if (cap && total > cap) total = cap;
+    ext = total - base;
+
+    const lifelong = !t.years, years = t.years || 5;
+    const levy = String(p.levy).trim() !== '' ? num(p.levy) : Math.min(P * R.levy.rate, (R.levy.cap[cur] || 0));
+    const rows = [], sum = [];
+    for (let y = 1; y <= years; y++) rows.push({ y, orig: P + levy, items: [] });
+    // g = 摘要內的分組名稱；pre = 預繳優惠；回傳實際加入的金額
+    const add = (y, label, amt, g, pre) => {
+      amt = Math.round(amt);
+      if (y > years || amt <= 0) return 0;
+      rows[y - 1].items.push({ label, amt });
+      g = g || label;
+      let s0 = sum.find(x => x.g === g);
+      if (!s0) { s0 = { g, amt: 0, ys: [], pre: !!pre }; sum.push(s0); }
+      s0.amt += amt;
+      if (!s0.ys.includes(y)) s0.ys.push(y);
+      return amt;
+    };
+    const val = x => t.unit === 'm' ? P / 12 * x : P * x / 100;
+    const s = t.sched || { mode: 'once' };
+
+    // 電子保費現金券：金額欄留空 = 自動按最多可用的現金券計算；有填（包括 0）= 以手動金額為準
+    // 年度化保費：年繳 = 保費；一次性繳付 =（保費 − 首年保費折扣）× 10%
+    const up = s.mode === 'upfront', cManual = String(p.coupon).trim() !== '', hasC = hasCoupon();
+    let cInfo = null;
+    if (hasC && !cManual && P > 0 && !useX) {
+      const ap = up ? (P - val(total) - P * num(p.oPct) / 100) * (R.coupon.spFactor || 0.1) : P;
+      cInfo = { ap, max: couponMax(p, ap) };
+    }
+    const couponTag = cInfo && cInfo.max.amt ? couponDesc(cInfo.max.n) : '現金券';
+    const couponAmt = add(1, '電子保費現金券' + (cInfo && cInfo.max.amt ? '（' + couponTag + '）' : ''),
+      cManual ? num(p.coupon) : cInfo ? cInfo.max.amt : 0, '電子保費現金券');
+
+    let rb = 0;
+    if (s.mode === 'upfront') rb += add(1, '保費折扣（' + total + '%）', val(total));
+    else if (s.mode === 'once') {
+      rb += add(2, '基本保費回贈（' + base + unit + '）', val(base));
+      rb += add(2, '配搭指定產品額外優惠（' + ext + unit + '）', val(ext));
+    } else if (s.mode === 'equal') {
+      for (let k = 0; k < s.n; k++) rb += add(k + 2, '保費回贈優惠（共' + total + unit + '，分' + s.n + '年）', val(total) / s.n);
+    } else if (s.mode === 'steps') {
+      const st = useX ? t.xp.steps : s.steps;
+      const g = '保費回贈優惠（共' + total + unit + '）';
+      let rem = total;
+      st.forEach((m, k) => { const q = Math.min(m, rem); rb += add(k + 2, '保費回贈（' + q + unit + '）', val(q), g); rem -= q; });
+      rb += add(st.length + 2, '保費回贈（' + rem + unit + '）', val(rem), g);
+    }
+    let baseAmt = rb, extAmt = 0;
+    if (ext > 0) { baseAmt = Math.min(rb, Math.round(val(base))); extAmt = rb - baseAmt; }
+    const oP = num(p.oPct);
+    const otherAmt = add(s.mode === 'upfront' ? 1 : 2, (p.oName || '其他優惠') + '（' + oP + '%）', P * oP / 100);
+
+    // 預繳保費優惠利息（各年向下取整；總額按未取整利息相加後向下取整，與單張例子一致）
+    let pre = null;
+    if (p.prepay && prepayOK(p) && P > 0) {
+      const o = prepayOpt(p), manual = String(p.preR).trim() !== '';
+      const rate = manual ? num(p.preR) : tierRate(o.tiers, usd);
+      const arr = prepayInterest(P, o.n, rate);
+      const exact = arr.reduce((a, b) => a + b, 0), tot = fl(exact);
+      const g = '預繳保費優惠（一次繳付' + (o.n + 1) + '年保費，保證年利率' + rate + '%）';
+      let dsum = 0;
+      arr.forEach((I, k) => { const d = fl(I); dsum += d; add(k + 2, '預繳優惠利息（' + rate + '%）', d, g, true); });
+      pre = { n: o.n, rate, tot, adj: tot - dsum, pct: Math.floor(exact / P * 1000 + 1e-9) / 10, upfront: P * (o.n + 1), manual, opt: o };
+      const sg = sum.find(x => x.pre); if (sg) sg.amt += pre.adj;
+    }
+
+    let totOrig = 0, totDed = 0, last = 0;
+    rows.forEach(r => {
+      r.ded = r.items.reduce((a, b) => a + b.amt, 0);
+      r.net = r.orig - r.ded; r.label = '第 ' + r.y + ' 年';
+      totOrig += r.orig; totDed += r.ded;
+      if (r.items.length) last = r.y;
+    });
+    if (pre) totDed += pre.adj;
+    // 年期較長時，把沒有優惠的尾段年份合併顯示
+    let disp = rows;
+    const keep = Math.max(5, last);
+    if (years - keep >= 2) {
+      const tail = rows.slice(keep);
+      disp = rows.slice(0, keep);
+      disp.push({ label: '第 ' + (keep + 1) + '–' + years + ' 年（每年 ' + f2(P + levy) + '）', orig: tail.reduce((a, b) => a + b.orig, 0), items: [], ded: 0, net: tail.reduce((a, b) => a + b.net, 0) });
+    }
+
+    // 優惠摘要（客戶版格式）
+    const cn = CUR_NAME[cur] || cur;
+    const lines = [];
+    if (sum.length) {
+      if (t.end) { const d = t.end.split('-'); lines.push('【限時優惠｜' + (+d[0]) + '年' + (+d[1]) + '月' + (+d[2]) + '日前投保】'); }
+      sum.forEach((x, k) => {
+        let ln = (NUMS[k] || (k + 1)) + '、' + x.g + ' ';
+        if (x.pre) ln += '折算優惠約 ' + pre.pct.toFixed(1) + '%，即 ' + f0(x.amt) + ' ' + cn;
+        else ln += f0(x.amt) + ' ' + cn + '（' + yrTxt(x.ys) + '）';
+        lines.push(ln);
+      });
+      lines.push('✅ 優惠合計：' + f0(totDed) + ' ' + cn);
+    }
+
+    const hints = [], warns = [];
+    if (cInfo) {
+      const mx = cInfo.max, head = '🎟️ 年度化保費 ' + cur + f0(cInfo.ap) + '，';
+      if (mx.amt > 0) hints.push(head + '已按最多可用的現金券計算：' + couponDesc(mx.n) + '（共 ' + cur + f0(mx.amt) + '）。如客戶的現金券不足，請在「電子保費現金券金額」填上實際金額（沒有則填 0）。');
+      else hints.push(head + '未達使用電子保費現金券的最低要求。');
+      if (mx.amt > 0 && R.coupon.end && isPast(R.coupon.end)) warns.push('電子保費現金券規則的有效期已於 ' + R.coupon.end + ' 結束，請更新 coupon.json。');
+    } else if (hasC && useX && !cManual && P > 0) {
+      hints.push('🎟️ 已選「同時繳付定期保費及額外保費」：年度化保費＝首年定期保費＋額外保費×10%，未能自動計算，請手動輸入現金券金額。');
+    }
+    if (P > 0) {
+      if (ti < 0) hints.push('未達最低保費要求（' + cur + f0(t.tiers[0][0] * fx) + '），沒有基本回贈優惠。');
+      else if (ti < t.tiers.length - 1) {
+        const nx = t.tiers[ti + 1];
+        hints.push('💡 再多 ' + cur + f0(nx[0] * fx - P) + ' 保費，基本回贈可升至 ' + (nx[1] + (useX ? t.xp.baseAdd : 0)) + unit + '。');
+      }
+    }
+    if (pre && !pre.manual) {
+      const nx = pre.opt.tiers.find(x => x[0] > usd);
+      if (nx) hints.push('💡 年繳保費再多 ' + cur + f0(nx[0] * fx - P) + '，預繳保證年利率可升至 ' + nx[1] + '%。');
+    }
+    let period = '';
+    if (t.end) { if (isPast(t.end)) warns.push('保費回贈的推廣期已於 ' + t.end + ' 結束，請更新優惠規則。'); else period = '保費回贈推廣期至 ' + t.end; }
+    if (pre && R.prepay.end) {
+      if (isPast(R.prepay.end)) warns.push('預繳優惠的推廣期已於 ' + R.prepay.end + ' 結束，請更新優惠規則。');
+      else period += (period ? '；' : '') + '預繳優惠推廣期至 ' + R.prepay.end + '（名額有限）';
+    }
+    const pctTxt = P ? (totDed / P * 100).toFixed(2) + '%' : '—';
+
+    return { prod, t, P, levy, unit, base, ext, total, years, lifelong, rows, disp, totOrig, totDed, totNet: totOrig - totDed,
+      baseAmt, extAmt, otherAmt, couponAmt, couponTag, oP, pctTxt, upfrontMode: s.mode === 'upfront', hints, warns, period, pre, summary: lines.join('\n') };
+  }
+
+  // 每年實繳保費表格的資料（畫面、複製及 PDF 共用）
+  function tableRows(c) {
+    const body = c.disp.map(r => {
+      const multi = r.items.length > 1;
+      return [r.label, f2(r.orig),
+        r.items.length ? r.items.map((x, k) => (multi ? (k + 1) + '. ' : '') + x.label) : ['/'],
+        r.items.length ? r.items.map((x, k) => (multi ? (k + 1) + '. ' : '') + '-' + f0(x.amt)) : ['/'],
+        f2(r.net)];
+    });
+    body.push([c.lifelong ? '首5年合計' : '總計', f2(c.totOrig), [''], ['-' + f0(c.totDed)], f2(c.totNet)]);
+    return body;
+  }
+
+  // 優惠明細的資料（畫面、複製及 PDF 共用）：[名稱, 幅度, 金額, 是否總計]
+  function bdRows(p, c) {
+    const oName = (p.oName && p.oName !== '其他優惠') ? '其他優惠｜' + p.oName : '其他優惠';
+    const a = [
+      [c.upfrontMode ? '保費折扣' : '基本回贈', c.base + c.unit, c.baseAmt],
+      ['配搭指定產品額外優惠', c.ext + c.unit, c.extAmt],
+      [oName, c.oP + '%', c.otherAmt]
+    ];
+    if (c.couponAmt) a.push(['電子保費現金券', c.couponTag, c.couponAmt]);
+    if (c.pre) a.push(['預繳優惠利息', '預繳' + c.pre.n + '年・年利率 ' + c.pre.rate + '%', c.pre.tot]);
+    a.push(['總優惠金額', c.pctTxt, c.totDed, true]);
+    return a;
+  }
+
+  // 方案比較的資料（畫面及複製共用）
+  function cmpRows() {
+    return plans.map(p => {
+      const c = calc(p);
+      return [p.name, c.prod.name + '（' + c.t.term + (c.pre ? '，預繳' + c.pre.n + '年' : '') + '）', f0(c.P), f2(c.totOrig), '-' + f0(c.totDed), f2(c.totNet), c.pctTxt];
+    });
+  }
+
+  // ---------- 畫面 ----------
+  function planHtml(p, i) {
+    const prod = getProd(p), t = getTerm(p), canPre = prepayOK(p);
+    // 金額欄前面顯示貨幣；百分比欄後面顯示 %
+    const f = (label, k, ph) => {
+      const m = MONEY.includes(k);
+      return '<div><label>' + label + '</label><div class="in">' + (m ? '<span class="pre">' + esc(cur) + '</span>' : '') +
+        '<input type="text" inputmode="decimal" data-i="' + i + '" data-k="' + k + '" value="' + esc(p[k]) + '" placeholder="' + (ph || '') + '">' +
+        (m ? '' : '<span class="suf">%</span>') + '</div></div>';
+    };
+    let h = '<section class="plan"><div class="chead"><span class="num">' + (i + 1) + '</span><input type="text" class="pname" data-i="' + i + '" data-k="name" value="' + esc(p.name) + '">' +
+      '<button class="btn alt sm" data-act="copy" data-i="' + i + '">複製方案</button><button class="btn alt sm" data-act="del" data-i="' + i + '">刪除</button></div><div class="grid">';
+    h += '<div><label>產品</label><select data-i="' + i + '" data-k="pid">' + R.products.map(x => '<option value="' + esc(x.id) + '"' + (x.id === prod.id ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></div>';
+    h += '<div><label>保費繳付期</label><select data-i="' + i + '" data-k="ti">' + prod.terms.map((x, j) => '<option value="' + j + '"' + (x === t ? ' selected' : '') + '>' + esc(x.term) + '</option>').join('') + '</select></div>';
+    // 電子保費現金券金額：留空 = 自動按最多可用計算；填數字（包括 0）= 以手動金額為準
+    h += f('保費金額', 'prem') + f('每年保費徵費', 'levy', '自動計算') + f('電子保費現金券金額', 'coupon', hasCoupon() ? '自動計算（最多可用）' : '0');
+    h += '<div><label>其他優惠名稱</label><input type="text" data-i="' + i + '" data-k="oName" value="' + esc(p.oName) + '"></div>' + f('其他優惠（佔保費）', 'oPct', '0');
+    if (p.prepay && canPre) {
+      const sel = prepayOpt(p);
+      h += '<div><label>預繳保費期</label><select data-i="' + i + '" data-k="preN">' + R.prepay.options.map(o => '<option value="' + o.n + '"' + (o === sel ? ' selected' : '') + '>' + o.n + '年（投保時繳付' + (o.n + 1) + '年保費）</option>').join('') + '</select></div>';
+      h += f('預繳保證年利率', 'preR', '自動計算');
+    }
+    h += '</div><div class="checks">';
+    (t.extras || []).forEach((e, j) => {
+      h += '<label><input type="checkbox" data-i="' + i + '" data-k="ex" data-j="' + j + '"' + (p.ex[j] ? ' checked' : '') + '> ' + esc(e.label) + '（+' + e.add + (t.unit === 'm' ? '個月' : '%') + '）</label>';
+    });
+    if (t.xp) h += '<label><input type="checkbox" data-i="' + i + '" data-k="xp"' + (p.xp ? ' checked' : '') + '> 同時繳付定期保費及額外保費</label>';
+    if (canPre) h += '<label><input type="checkbox" data-i="' + i + '" data-k="prepay"' + (p.prepay ? ' checked' : '') + '> 預繳保費</label>';
+    h += '</div><div id="res' + i + '"></div></section>';
+    return h;
+  }
+
+  function renderRes(i) {
+    const p = plans[i], c = calc(p);
+    let h = '';
+    c.warns.forEach(w => { h += '<div class="warn">' + w + '</div>'; });
+    if (c.period) h += '<div class="tip">' + c.period + '</div>';
+    c.hints.forEach(x => { h += '<div class="tip">' + esc(x) + '</div>'; });
+
+    h += '<div class="cards">' +
+      '<div class="card hi"><small>總優惠金額</small><b>' + cur + f0(c.totDed) + '</b></div>' +
+      '<div class="card hi"><small>總優惠百分比</small><b>' + c.pctTxt + '</b></div>' +
+      '<div class="card"><small>' + (c.lifelong ? '首5年實繳總額' : '實繳總額') + '</small><b>' + cur + f2(c.totNet) + '</b></div>' +
+      (c.pre ? '<div class="card"><small>投保時一次性支付（保費，未計徵費及優惠）</small><b>' + cur + f0(c.pre.upfront) + '</b></div>' : '') + '</div>';
+
+    // 優惠明細：固定三欄（名稱靠左、幅度置中、金額靠右），每行對齊
+    h += '<div class="bd"><div class="bd-h"><span>優惠明細<i>BREAKDOWN</i></span><button class="btn alt sm" data-act="cpb" data-i="' + i + '">複製明細</button></div><table class="bdt">' +
+      '<thead><tr><th>優惠項目</th><th>優惠幅度</th><th>優惠金額</th></tr></thead><tbody>' +
+      bdRows(p, c).map(x => '<tr' + (x[3] ? ' class="btot"' : '') + '><td class="bname">' + esc(x[0]) + '</td><td class="bt"><span class="btag">' + esc(x[1]) + '</span></td><td class="bamt">' + esc(cur) + f0(x[2]) + '</td></tr>').join('') +
+      '</tbody></table></div>';
+
+    const body = tableRows(c);
+    h += '<div class="th-bar"><b>每年實繳保費<i>YEARLY PAYMENT</i></b><button class="btn alt sm" data-act="cpt" data-i="' + i + '">複製表格</button></div>';
+    h += '<div class="scroll"><table class="tbl"><thead><tr><th>保單年度</th><th>原保費<br>（包括保費徵費）</th><th class="l">優惠／回贈詳情</th><th>扣減金額<br>（整數）</th><th class="y">實繳保費</th></tr></thead><tbody>';
+    body.forEach((r, k) => {
+      const na = r[2][0] === '/' ? ' na' : '';   // 沒有優惠的年份：以淺灰色顯示「/」
+      h += '<tr' + (k === body.length - 1 ? ' class="tot"' : '') + '><td class="yr"><span>' + esc(r[0]) + '</span></td><td>' + r[1] + '</td><td class="l' + na + '">' + r[2].map(esc).join('<br>') +
+        '</td><td class="ded' + na + '">' + r[3].map(esc).join('<br>') + '</td><td class="pay">' + r[4] + '</td></tr>';
+    });
+    h += '</tbody></table></div>';
+    if (c.pre) h += '<div class="note">註：預繳優惠利息實際是存入保單的現金儲備金戶口，上表為方便比較，按年列作扣減。各年利息向下取整顯示，總計按未取整利息計算，故與各年相加可能相差 1 至 2 元。</div>';
+    if (c.summary) h += '<div class="sumbox"><div class="bar"><b>優惠摘要<i>客戶版</i></b><button class="btn alt sm" data-act="cp" data-i="' + i + '">複製文字</button></div><div class="sumtxt">' + esc(c.summary) + '</div></div>';
+    $('res' + i).innerHTML = h;
+  }
+
+  function renderCmp() {
+    let h = '<thead><tr>' + CH.map((x, k) => '<th' + (k === 1 ? ' class="l"' : k === 5 ? ' class="y"' : '') + '>' + x + '</th>').join('') + '</tr></thead><tbody>';
+    cmpRows().forEach(r => {
+      h += '<tr><td class="yr"><span>' + esc(r[0]) + '</span></td><td class="l">' + esc(r[1]) + '</td><td>' + r[2] + '</td><td>' + r[3] +
+        '</td><td class="ded">' + r[4] + '</td><td class="pay">' + r[5] + '</td><td class="pc">' + r[6] + '</td></tr>';
+    });
+    $('cmp').innerHTML = h + '</tbody>';
+  }
+
+  // ---------- 方案導覽列 ----------
+  // 每個方案一個按鈕，另加「方案比較」；沒有方案時整列隱藏
+  let navOn = null;
+  function renderNav() {
+    $('nav').innerHTML = plans.length
+      ? plans.map((p, i) => '<button type="button" class="chip" data-go="' + i + '">' + esc(p.name || '方案' + (i + 1)) + '</button>').join('') +
+        '<button type="button" class="chip cmp" data-go="cmp">方案比較</button>'
+      : '';
+    navOn = null;
+    markNav();
+  }
+  // 標示畫面目前所在的方案，並把該按鈕移到導覽列中間
+  function markNav() {
+    const nav = $('nav'), chips = nav.querySelectorAll('.chip');
+    if (!chips.length) return;
+    const els = $('plans').children;
+    let on = 0;
+    for (let i = 0; i < els.length; i++) if (els[i].getBoundingClientRect().top <= 140) on = i;
+    if ($('cmpSec').getBoundingClientRect().top <= 140) on = chips.length - 1;
+    chips.forEach((c, k) => c.classList.toggle('on', k === on));
+    if (on !== navOn) {
+      navOn = on;
+      const c = chips[on];
+      if (c) nav.scrollLeft = c.offsetLeft - (nav.clientWidth - c.offsetWidth) / 2;
+    }
+  }
+  function goTo(el) {
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); }
+  }
+
+  function renderPlans() {
+    $('plans').innerHTML = plans.map(planHtml).join('');
+    plans.forEach((p, i) => renderRes(i));
+    renderCmp();
+    renderNav();
+  }
+
+  // 捲動到指定方案。新增或複製方案：淡入加金色光暈；由導覽列點選（soft）：只有金色光暈
+  function focusPlan(i, soft) {
+    const el = $('plans').children[i];
+    if (!el) return;
+    const cls = soft ? 'ping' : 'fresh';
+    el.classList.remove('fresh', 'ping');
+    void el.offsetWidth;
+    el.classList.add(cls);
+    goTo(el);
+    setTimeout(() => el.classList.remove(cls), 1900);
+  }
+
+  function renderHead() {
+    // 頂部資料卡：類別、規則名稱、來源
+    const m = (l, v, s) => '<span class="meta"><i>' + l + '</i><b>' + v + '</b>' + (s ? '<em>' + s + '</em>' : '') + '</span>';
+    $('ver').innerHTML = m('保費回贈', esc(R.version || '未命名'), esc(SRC.rebate)) +
+      (R.prepay ? m('預繳優惠', esc(R.prepay.version || '未命名'), esc(SRC.prepay)) : m('預繳優惠', '沒有', '')) +
+      (hasCoupon() ? m('現金券', esc(R.coupon.version || '未命名'), esc(SRC.coupon)) : m('現金券', '沒有（需手動輸入金額）', ''));
+    const keys = Object.keys(R.fx || { 'US$': 1 });
+    if (!keys.includes(cur)) cur = keys[0];
+    $('cur').innerHTML = keys.map(k => '<option' + (k === cur ? ' selected' : '') + '>' + esc(k) + '</option>').join('');
+    $('rulesTxt').value = JSON.stringify(R, null, 1);
+  }
+
+  // ---------- 複製 ----------
+  function done(b, pr, old) {
+    pr.then(() => { b.textContent = '已複製 ✓'; setTimeout(() => { b.textContent = old; }, 1500); })
+      .catch(() => alert('未能自動複製，請長按內容手動選取。'));
+  }
+  // 同時放入表格（貼到 Notion／Excel）及純文字（貼到 WhatsApp）兩種格式
+  function clip(html, text) {
+    try {
+      if (navigator.clipboard && window.ClipboardItem)
+        return navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })]);
+      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    } catch (e) {}
+    return Promise.reject();
+  }
+  function copyTable(i, b) {
+    const c = calc(plans[i]), body = tableRows(c);
+    const tsv = [TH.join('\t')].concat(body.map(r => [r[0], r[1], r[2].join('；'), r[3].join('；'), r[4]].join('\t'))).join('\n');
+    const html = '<table><thead><tr>' + TH.map(x => '<th>' + esc(x) + '</th>').join('') + '</tr></thead><tbody>' +
+      body.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + r[1] + '</td><td>' + r[2].map(esc).join('<br>') + '</td><td>' + r[3].map(esc).join('<br>') + '</td><td>' + r[4] + '</td></tr>').join('') + '</tbody></table>';
+    done(b, clip(html, tsv), '複製表格');
+  }
+  function copyBd(i, b) {
+    const p = plans[i], rows = bdRows(p, calc(p));
+    const text = [p.name + '｜優惠明細'].concat(rows.map(x => (x[3] ? '✅ ' : '') + x[0] + '（' + x[1] + '）：' + cur + f0(x[2]))).join('\n');
+    const html = '<table><thead><tr><th>優惠項目</th><th>優惠幅度</th><th>優惠金額</th></tr></thead><tbody>' +
+      rows.map(x => '<tr><td>' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td><td>' + esc(cur) + f0(x[2]) + '</td></tr>').join('') + '</tbody></table>';
+    done(b, clip(html, text), '複製明細');
+  }
+  function copyCmp(b) {
+    if (!plans.length) { alert('請先新增方案。'); return; }
+    const rows = cmpRows();
+    const text = ['方案比較（' + cur + '）'].concat(rows.map(r =>
+      '\n' + r[0] + '｜' + r[1] + '\n' + CH.slice(2).map((t, k) => t + '：' + r[k + 2]).join('\n'))).join('\n');
+    const html = '<table><thead><tr>' + CH.map(x => '<th>' + x + '</th>').join('') + '</tr></thead><tbody>' +
+      rows.map(r => '<tr>' + r.map(x => '<td>' + esc(x) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+    done(b, clip(html, text), '複製對比');
+  }
+
+  // ---------- 事件 ----------
+  $('plans').addEventListener('input', ev => {
+    const t = ev.target, k = t.dataset.k;
+    if (!k || t.type === 'checkbox' || t.tagName === 'SELECT') return;
+    const i = +t.dataset.i;
+    // 金額欄：即時加千位逗號，並保持游標位置
+    if (MONEY.includes(k)) {
+      const pos = t.selectionStart == null ? t.value.length : t.selectionStart;
+      const n = t.value.slice(0, pos).replace(/[^\d.]/g, '').length;
+      const v = fmtIn(t.value);
+      if (v !== t.value) {
+        t.value = v;
+        let c = 0, j = 0;
+        while (j < v.length && c < n) { if (/[\d.]/.test(v[j])) c++; j++; }
+        try { t.setSelectionRange(j, j); } catch (e) {}
+      }
+    }
+    plans[i][k] = t.value; renderRes(i); renderCmp();
+    if (k === 'name') renderNav();
+  });
+  $('plans').addEventListener('change', ev => {
+    const t = ev.target, k = t.dataset.k;
+    if (!k) return;
+    const p = plans[+t.dataset.i];
+    if (t.tagName === 'SELECT') {
+      if (k === 'preN') { p.preN = +t.value; renderPlans(); return; }
+      if (k === 'pid') { p.pid = t.value; p.ti = 0; p.xp = false; } else p.ti = +t.value;
+      p.ex = []; renderPlans();
+    } else if (t.type === 'checkbox') {
+      if (k === 'ex') p.ex[+t.dataset.j] = t.checked; else p[k] = t.checked;
+      renderPlans();
+    }
+  });
+  $('plans').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-act]'); if (!b) return;
+    const i = +b.dataset.i, act = b.dataset.act;
+    if (act === 'cpt') { copyTable(i, b); return; }
+    if (act === 'cpb') { copyBd(i, b); return; }
+    if (act === 'cp') {
+      const txt = plans[i].name + '\n' + calc(plans[i]).summary;
+      const pr = (navigator.clipboard && navigator.clipboard.writeText) ? navigator.clipboard.writeText(txt) : Promise.reject();
+      done(b, pr, '複製文字');
+      return;
+    }
+    if (act === 'del') { plans.splice(i, 1); renderPlans(); return; }
+    const cp = JSON.parse(JSON.stringify(plans[i])); cp.name += '（副本）'; plans.splice(i + 1, 0, cp);
+    renderPlans(); focusPlan(i + 1);
+  });
+  $('nav').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-go]'); if (!b) return;
+    if (b.dataset.go === 'cmp') goTo($('cmpSec')); else focusPlan(+b.dataset.go, true);
+  });
+  let navTick = false;
+  window.addEventListener('scroll', () => {
+    if (navTick) return;
+    navTick = true;
+    requestAnimationFrame(() => { navTick = false; markNav(); });
+  }, { passive: true });
+  $('addPlan').addEventListener('click', () => { plans.push(newPlan()); renderPlans(); focusPlan(plans.length - 1); });
+  $('cpCmp').addEventListener('click', () => copyCmp($('cpCmp')));
+  $('cur').addEventListener('change', () => { cur = $('cur').value; renderPlans(); });
+
+  // ---------- 規則更新 ----------
+  function setRules(obj, msg) {
+    if (!obj || !Array.isArray(obj.products) || !obj.products.length || obj.products.some(x => !x.id || !Array.isArray(x.terms) || !x.terms.length || x.terms.some(t => !Array.isArray(t.tiers) || !t.tiers.length)))
+      throw new Error('規則格式不正確');
+    if (obj.prepay && (!Array.isArray(obj.prepay.options) || obj.prepay.options.some(o => !o.n || !Array.isArray(o.tiers) || !o.tiers.length)))
+      throw new Error('預繳規則格式不正確');
+    if (obj.coupon && (!Array.isArray(obj.coupon.types) || obj.coupon.types.some(x => !x || !x.name || !x.value || !x.per)))
+      throw new Error('現金券規則格式不正確');
+    if (!obj.fx) obj.fx = { 'US$': 1 };
+    if (!obj.levy) obj.levy = { rate: 0, cap: {} };
+    if (!obj.levy.cap) obj.levy.cap = {};
+    R = obj;
+    plans.forEach(p => { if (!R.products.some(x => x.id === p.pid)) { p.pid = R.products[0].id; } p.ti = 0; p.ex = []; p.xp = false; });
+    renderHead(); renderPlans();
+    $('rulesMsg').textContent = msg || '';
+  }
+  // 分辨規則檔類型：現金券檔最外層有 types；預繳優惠檔最外層有 options；保費回贈檔最外層有 products 而沒有 options
+  const isCouponFile = j => !!j && Array.isArray(j.types);
+  const isPrepayFile = j => !!j && !isCouponFile(j) && Array.isArray(j.options);
+  const isRebateFile = j => !!j && !isCouponFile(j) && !Array.isArray(j.options) && Array.isArray(j.products);
+  // 把保費回贈檔、預繳優惠檔或現金券檔合併到現有規則
+  function mergeRules(base, j) {
+    const o = JSON.parse(JSON.stringify(base));
+    if (isCouponFile(j)) o.coupon = j;
+    else if (isPrepayFile(j)) o.prepay = j;
+    else if (isRebateFile(j)) {
+      o.version = j.version; o.fx = j.fx; o.levy = j.levy; o.products = j.products;
+      if (j.prepay) o.prepay = j.prepay;
+      if (j.coupon) o.coupon = j.coupon;
+    } else throw new Error('不是保費回贈、預繳優惠或現金券的規則檔');
+    return o;
+  }
+  function dlJson(name, obj) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' }));
+    a.download = name; a.click();
+  }
+  $('applyRules').addEventListener('click', () => {
+    try { setRules(JSON.parse($('rulesTxt').value), '已套用。'); SRC = { rebate: '手動套用', prepay: '手動套用', coupon: '手動套用' }; renderHead(); }
+    catch (e) { $('rulesMsg').textContent = '套用失敗：' + e.message; }
+  });
+  $('resetRules').addEventListener('click', () => { SRC = { rebate: '內置', prepay: '內置', coupon: '內置' }; setRules(JSON.parse(JSON.stringify(DEFAULT_RULES)), '已還原內置規則。'); });
+  $('dlRebate').addEventListener('click', () => {
+    try { const o = JSON.parse($('rulesTxt').value); dlJson('rebate.json', { version: o.version, fx: o.fx, levy: o.levy, products: o.products }); }
+    catch (e) { $('rulesMsg').textContent = '下載失敗：' + e.message; }
+  });
+  $('dlPrepay').addEventListener('click', () => {
+    try {
+      const o = JSON.parse($('rulesTxt').value);
+      if (!o.prepay) { $('rulesMsg').textContent = '目前沒有預繳優惠規則。'; return; }
+      dlJson('prepay.json', o.prepay);
+    } catch (e) { $('rulesMsg').textContent = '下載失敗：' + e.message; }
+  });
+  $('dlCoupon').addEventListener('click', () => {
+    try {
+      const o = JSON.parse($('rulesTxt').value);
+      if (!o.coupon) { $('rulesMsg').textContent = '目前沒有現金券規則。'; return; }
+      dlJson('coupon.json', o.coupon);
+    } catch (e) { $('rulesMsg').textContent = '下載失敗：' + e.message; }
+  });
+  $('upRules').addEventListener('click', () => $('rulesFile').click());
+  $('rulesFile').addEventListener('change', async ev => {
+    const f = ev.target.files[0]; if (!f) return;
+    try {
+      const j = JSON.parse(await f.text());
+      setRules(mergeRules(R, j), '已匯入 ' + f.name + '。');
+      if (isRebateFile(j)) SRC.rebate = f.name;
+      if (isPrepayFile(j) || (isRebateFile(j) && j.prepay)) SRC.prepay = f.name;
+      if (isCouponFile(j) || (isRebateFile(j) && j.coupon)) SRC.coupon = f.name;
+      renderHead();
+    } catch (e) { $('rulesMsg').textContent = '匯入失敗：' + e.message; }
+    ev.target.value = '';
+  });
+
+  // ---------- 匯出 Excel（ExcelJS，含格式）----------
+  const XC = { navy: 'FF0F172A', navy2: 'FF1E293B', soft: 'FFFEF3C7', light: 'FFF8FAFC', line: 'FFCBD5E1', pay: 'FFFFF7ED', payTxt: 'FF9A3412', red: 'FFDC2626', mut: 'FF64748B', white: 'FFFFFFFF' };
+  function xBorder() { const s = { style: 'thin', color: { argb: XC.line } }; return { top: s, left: s, bottom: s, right: s }; }
+  // 寫入一格（c1 至 c2 橫向合併）；o: bold, italic, size, color, fill, align, fmt, noBorder
+  function xCell(ws, r, c1, c2, v, o) {
+    o = o || {};
+    for (let c = c1; c <= c2; c++) {
+      const cell = ws.getCell(r, c);
+      if (c === c1) cell.value = v;
+      cell.font = { name: 'Microsoft JhengHei', size: o.size || 11, bold: !!o.bold, italic: !!o.italic, color: { argb: o.color || XC.navy } };
+      cell.alignment = { horizontal: o.align || 'center', vertical: 'middle', wrapText: true };
+      if (o.fill) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: o.fill } };
+      if (!o.noBorder) cell.border = xBorder();
+      if (o.fmt) cell.numFmt = o.fmt;
+    }
+    if (c2 > c1) ws.mergeCells(r, c1, r, c2);
+  }
+  // 按文字長度估算列高（w = 欄寬）
+  function xH(s, w) {
+    let n = 0;
+    String(s == null ? '' : s).split('\n').forEach(l => {
+      let u = 0;
+      for (const ch of l) u += ch.charCodeAt(0) > 255 ? 2 : 1;
+      n += Math.max(1, Math.ceil(u / (w * 0.85)));
+    });
+    return Math.max(22, n * 17 + 5);
+  }
+  function xFmt() {
+    const q = '"' + String(cur).replace(/"/g, '') + '"';
+    return { f2: q + '#,##0.00', f0: q + '#,##0', neg: q + '#,##0;-' + q + '#,##0' };
+  }
+  function xPay(c) {
+    if (c.pre) return '預繳' + c.pre.n + '年（投保時一次繳付' + (c.pre.n + 1) + '年保費）';
+    return c.upfrontMode ? '一次性繳付' : '每年繳付';
+  }
+  function xToday() { const d = new Date(); return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
+  const XHEAD = { bold: true, color: XC.white, fill: XC.navy2 };
+
+  // 分頁一：優惠對比（項目為列，方案為欄）
+  function xCompare(wb, F, sub) {
+    const cs = plans.map(calc), last = plans.length + 1;
+    const ws = wb.addWorksheet('優惠對比', { views: [{ showGridLines: false }] });
+    ws.columns = [{ width: 34 }].concat(plans.map(() => ({ width: 28 })));
+    ws.pageSetup = { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
+    const W = 34 + 28 * plans.length;
+    xCell(ws, 1, 1, last, '保費優惠方案對比', { bold: true, size: 16, color: XC.white, fill: XC.navy, noBorder: true });
+    ws.getRow(1).height = 36;
+    xCell(ws, 2, 1, last, sub, { size: 9, color: XC.mut, fill: XC.light, noBorder: true });
+    ws.getRow(2).height = xH(sub, W);
+    let r = 4;
+    xCell(ws, r, 1, 1, '項目', XHEAD);
+    let hh = 26;
+    plans.forEach((p, k) => { xCell(ws, r, k + 2, k + 2, p.name, XHEAD); hh = Math.max(hh, xH(p.name, 28)); });
+    ws.getRow(r).height = hh; r++;
+    const line = (label, fn, o) => {
+      o = o || {};
+      xCell(ws, r, 1, 1, label, { bold: true, align: 'left', fill: o.fill || XC.light, color: o.color });
+      let h = xH(label, 34);
+      cs.forEach((c, k) => { const v = fn(c); xCell(ws, r, k + 2, k + 2, v, o); if (typeof v === 'string') h = Math.max(h, xH(v, 28)); });
+      ws.getRow(r).height = h; r++;
+    };
+    const hi = { fmt: F.f0, bold: true, fill: XC.soft };
+    line('產品', c => c.prod.name);
+    line('保費繳付期', c => c.t.term);
+    line('繳費安排', c => xPay(c));
+    line('保費金額', c => c.P, { fmt: F.f0 });
+    line('基本回贈／保費折扣（幅度）', c => c.base + c.unit);
+    line('基本回贈／保費折扣（金額）', c => c.baseAmt, { fmt: F.f0 });
+    line('配搭指定產品額外優惠（幅度）', c => c.ext + c.unit);
+    line('配搭指定產品額外優惠（金額）', c => c.extAmt, { fmt: F.f0 });
+    line('其他優惠', c => c.otherAmt, { fmt: F.f0 });
+    line('電子保費現金券', c => c.couponAmt, { fmt: F.f0 });
+    line('預繳優惠利息', c => c.pre ? c.pre.tot : 0, { fmt: F.f0 });
+    line('總優惠金額', c => c.totDed, hi);
+    line('總優惠百分比', c => c.pctTxt, { bold: true, fill: XC.soft });
+    line('總原保費（包括保費徵費）', c => r2(c.totOrig), { fmt: F.f2 });
+    line('實繳總額', c => r2(c.totNet), { fmt: F.f2, bold: true, fill: XC.pay, color: XC.payTxt });
+    line('投保時一次性支付（保費，未計徵費及優惠）', c => c.pre ? c.pre.upfront : '—', { fmt: F.f0 });
+    r++;
+    const notes = [];
+    if (cs.some(c => c.lifelong)) notes.push('＊ 終身或每年續保的計劃，總原保費及實繳總額按首5年計算。');
+    notes.push(DISCLAIMER);
+    notes.forEach(t => { xCell(ws, r, 1, last, t, { size: 9, italic: true, color: XC.mut, align: 'left', noBorder: true }); ws.getRow(r).height = xH(t, W); r++; });
+  }
+
+  // 每個方案一個分頁：保單資料、優惠明細、每年實繳保費、優惠摘要
+  function xPlan(wb, p, i, F, sub) {
+    const c = calc(p), W = 132;
+    const nm = ((i + 1) + '.' + (p.name || '')).replace(/[\\\/\?\*\[\]:']/g, ' ').slice(0, 28);
+    const ws = wb.addWorksheet(nm, { views: [{ showGridLines: false }] });
+    ws.columns = [{ width: 26 }, { width: 22 }, { width: 46 }, { width: 18 }, { width: 20 }];
+    ws.pageSetup = { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
+    const title = '保費優惠方案｜' + (p.name || '');
+    xCell(ws, 1, 1, 5, title, { bold: true, size: 16, color: XC.white, fill: XC.navy, noBorder: true });
+    ws.getRow(1).height = Math.max(36, xH(title, 90));
+    xCell(ws, 2, 1, 5, sub, { size: 9, color: XC.mut, fill: XC.light, noBorder: true });
+    ws.getRow(2).height = xH(sub, W);
+    let r = 3;
+    const sec = t => { r++; xCell(ws, r, 1, 5, t, { bold: true, size: 12, fill: XC.soft, align: 'left' }); ws.getRow(r).height = 26; r++; };
+    const info = (label, v, fmt) => {
+      xCell(ws, r, 1, 1, label, { bold: true, fill: XC.light, align: 'left' });
+      xCell(ws, r, 2, 5, v, { align: 'left', fmt });
+      ws.getRow(r).height = Math.max(xH(label, 26), typeof v === 'string' ? xH(v, 106) : 22); r++;
+    };
+
+    sec('一、保單資料');
+    info('產品', c.prod.name);
+    info('保費繳付期', c.t.term);
+    info('保單貨幣', (CUR_NAME[cur] || cur) + '（' + cur + '）');
+    info('保費金額', c.P, F.f2);
+    info('每年保費徵費', r2(c.levy), F.f2);
+    info('繳費安排', xPay(c));
+    if (c.pre) {
+      info('預繳保證年利率', c.pre.rate + '%');
+      info('投保時一次性支付（保費，未計徵費及優惠）', c.pre.upfront, F.f0);
+    }
+    const per = c.warns.concat(c.period ? [c.period] : []).join('；');
+    if (per) info('推廣期', per);
+
+    sec('二、優惠明細');
+    xCell(ws, r, 1, 2, '優惠項目', XHEAD); xCell(ws, r, 3, 3, '優惠幅度', XHEAD); xCell(ws, r, 4, 5, '優惠金額', XHEAD);
+    ws.getRow(r).height = 26; r++;
+    const item = (name, tag, amt, tot) => {
+      const o = tot ? { bold: true, fill: XC.soft } : {};
+      xCell(ws, r, 1, 2, name, Object.assign({ align: 'left' }, o, { bold: true }));
+      xCell(ws, r, 3, 3, tag, o);
+      xCell(ws, r, 4, 5, amt, Object.assign({ fmt: F.f0 }, o, { bold: true }));
+      ws.getRow(r).height = Math.max(tot ? 26 : 22, xH(name, 48), xH(tag, 46)); r++;
+    };
+    item(c.upfrontMode ? '保費折扣' : '基本回贈', c.base + c.unit, c.baseAmt);
+    item('配搭指定產品額外優惠', c.ext + c.unit, c.extAmt);
+    item((p.oName && p.oName !== '其他優惠') ? '其他優惠｜' + p.oName : '其他優惠', c.oP + '%', c.otherAmt);
+    if (c.couponAmt) item('電子保費現金券', c.couponTag, c.couponAmt);
+    if (c.pre) item('預繳優惠利息', '預繳' + c.pre.n + '年・保證年利率 ' + c.pre.rate + '%', c.pre.tot);
+    item('總優惠金額', '總優惠百分比 ' + c.pctTxt, c.totDed, true);
+
+    sec('三、每年實繳保費');
+    TH.forEach((t, k) => xCell(ws, r, k + 1, k + 1, t, XHEAD));
+    ws.getRow(r).height = 34; r++;
+    c.disp.forEach((row, k) => {
+      const multi = row.items.length > 1, z = k % 2 ? XC.light : undefined;
+      const det = row.items.length ? row.items.map((x, j) => (multi ? (j + 1) + '. ' : '') + x.label + '：-' + f0(x.amt)).join('\n') : '/';
+      xCell(ws, r, 1, 1, row.label, { bold: true, fill: z });
+      xCell(ws, r, 2, 2, r2(row.orig), { fmt: F.f2, fill: z });
+      xCell(ws, r, 3, 3, det, { fill: z });
+      xCell(ws, r, 4, 4, row.ded ? -row.ded : '/', { fmt: F.neg, bold: true, color: row.ded ? XC.red : XC.navy, fill: z });
+      xCell(ws, r, 5, 5, r2(row.net), { fmt: F.f2, bold: true, fill: XC.pay, color: XC.payTxt });
+      ws.getRow(r).height = Math.max(24, xH(row.label, 26), xH(det, 46)); r++;
+    });
+    const T = { bold: true, fill: XC.soft };
+    xCell(ws, r, 1, 1, c.lifelong ? '首5年合計' : '總計', T);
+    xCell(ws, r, 2, 2, r2(c.totOrig), Object.assign({ fmt: F.f2 }, T));
+    xCell(ws, r, 3, 3, '', T);
+    xCell(ws, r, 4, 4, -c.totDed, Object.assign({ fmt: F.neg }, T, { color: XC.red }));
+    xCell(ws, r, 5, 5, r2(c.totNet), Object.assign({ fmt: F.f2 }, T, { color: XC.payTxt }));
+    ws.getRow(r).height = 28; r++;
+    if (c.pre) {
+      const nt = '註：預繳優惠利息實際是存入保單的現金儲備金戶口，上表為方便比較，按年列作扣減。各年利息向下取整，總計按未取整利息計算，故與各年相加可能相差 1 至 2 元。';
+      xCell(ws, r, 1, 5, nt, { size: 9, italic: true, color: XC.mut, align: 'left', noBorder: true });
+      ws.getRow(r).height = xH(nt, W); r++;
+    }
+
+    if (c.summary) {
+      sec('四、優惠摘要');
+      c.summary.split('\n').forEach(l => {
+        const b = l.indexOf('✅') === 0 || l.indexOf('【') === 0;
+        xCell(ws, r, 1, 5, l, { align: 'left', bold: b });
+        ws.getRow(r).height = xH(l, W); r++;
+      });
+    }
+    r++;
+    xCell(ws, r, 1, 5, DISCLAIMER, { size: 9, italic: true, color: XC.mut, align: 'left', noBorder: true });
+    ws.getRow(r).height = 22;
+  }
+
+  $('exp').addEventListener('click', async () => {
+    if (!window.ExcelJS) { alert('Excel 元件未能載入，請檢查網絡後重新整理頁面再試。'); return; }
+    if (!plans.length) { alert('請先新增方案。'); return; }
+    const b = $('exp'), old = b.textContent;
+    b.textContent = '匯出中…';
+    try {
+      const wb = new ExcelJS.Workbook();
+      const F = xFmt(), sub = '製表日期：' + xToday() + '　｜　優惠規則：' + verTxt();
+      xCompare(wb, F, sub);
+      plans.forEach((p, i) => xPlan(wb, p, i, F, sub));
+      const buf = await wb.xlsx.writeBuffer();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      a.download = '保費優惠計算.xlsx';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    } catch (e) { alert('匯出失敗：' + e.message); }
+    b.textContent = old;
+  });
+
+  // ---------- 匯出 PDF（向量）----------
+  // 做法：把每一頁排成 A4 尺寸的 HTML 放進 #pdfWrap，再用瀏覽器列印功能「另存為 PDF」；文字為向量，放大仍然清晰。
+  // 每個方案為直向頁；方案對比（兩個方案或以上）為橫向頁，放在最前。
+  const pSec = t => '<div class="pp-sec">' + esc(t) + '</div>';
+
+  // 單一方案的內容塊：重點卡片 → 保單資料 → 優惠明細 → 每年實繳保費 → 優惠摘要
+  function pPlanBlocks(p, c) {
+    const B = [];
+    const cards = [['總優惠金額', cur + f0(c.totDed), 1], ['總優惠百分比', c.pctTxt, 1], [c.lifelong ? '首5年實繳總額' : '實繳總額', cur + f2(c.totNet)]];
+    if (c.pre) cards.push(['投保時一次性支付（保費）', cur + f0(c.pre.upfront)]);
+    B.push('<div class="pp-cards">' + cards.map(q => '<div class="' + (q[2] ? 'hi' : '') + '"><small>' + q[0] + '</small><b>' + esc(q[1]) + '</b></div>').join('') + '</div>');
+
+    // 保單資料：兩欄排列；第三個值為 1 代表橫跨兩欄
+    const info = [['產品', c.prod.name, 1], ['保費繳付期', c.t.term], ['保單貨幣', (CUR_NAME[cur] || cur) + '（' + cur + '）'],
+      ['保費金額', cur + f2(c.P)], ['每年保費徵費', cur + f2(c.levy)], ['繳費安排', xPay(c)]];
+    if (c.pre) info.push(['預繳保證年利率', c.pre.rate + '%']);
+    const per = c.warns.concat(c.period ? [c.period] : []).join('；');
+    if (per) info.push(['推廣期', per, 1]);
+    let col = 0;
+    const cells = info.map((q, k) => {
+      let w = q[2];
+      if (!w && col === 0 && (k === info.length - 1 || info[k + 1][2])) w = 1;
+      if (w) col = 0; else col ^= 1;
+      return '<div class="' + (w ? 'w' : '') + '"><small>' + q[0] + '</small><b>' + esc(q[1]) + '</b></div>';
+    }).join('');
+    B.push(pSec('保單資料') + '<div class="pp-info">' + cells + '</div>');
+
+    B.push(pSec('優惠明細') + '<table class="pp-t"><thead><tr><th style="width:44%">優惠項目</th><th>優惠幅度</th><th style="width:24%">優惠金額</th></tr></thead><tbody>' +
+      bdRows(p, c).map((x, k) => '<tr class="' + (x[3] ? 'tot' : k % 2 ? 'z' : '') + '"><td class="l">' + esc(x[0]) + '</td><td><span class="pp-tag">' + esc(x[1]) +
+        '</span></td><td class="r b' + (x[3] ? ' g' : '') + '">' + esc(cur) + f0(x[2]) + '</td></tr>').join('') + '</tbody></table>');
+
+    const body = tableRows(c);
+    B.push(pSec('每年實繳保費（' + cur + '）') + '<table class="pp-t"><thead><tr><th style="width:17%">保單年度</th><th style="width:17%">原保費<br>（包括保費徵費）</th><th>優惠／回贈詳情</th><th style="width:14%">扣減金額<br>（整數）</th><th style="width:16%">實繳保費</th></tr></thead><tbody>' +
+      body.map((r, k) => '<tr class="' + (k === body.length - 1 ? 'tot' : k % 2 ? 'z' : '') + '"><td class="b">' + esc(r[0]) + '</td><td>' + r[1] + '</td><td>' + r[2].map(esc).join('<br>') +
+        '</td><td class="d">' + r[3].map(esc).join('<br>') + '</td><td class="p">' + r[4] + '</td></tr>').join('') + '</tbody></table>' +
+      (c.pre ? '<div class="pp-note">註：預繳優惠利息實際是存入保單的現金儲備金戶口，上表為方便比較，按年列作扣減。各年利息向下取整顯示，總計按未取整利息計算，故與各年相加可能相差 1 至 2 元。</div>' : ''));
+
+    if (c.summary) B.push(pSec('優惠摘要') + '<div class="pp-sum">' + c.summary.split('\n').map(l =>
+      l.indexOf('✅') === 0 ? '<div class="tt">' + esc(l.replace(/^✅\s*/, '')) + '</div>' : '<div class="' + (l.indexOf('【') === 0 ? 't' : '') + '">' + esc(l) + '</div>').join('') + '</div>');
+    return B;
+  }
+
+  // 方案對比的內容塊：項目為列、方案為欄；每張表最多 4 個方案
+  function pCmpBlocks() {
+    const cs = plans.map(calc), B = [], N = 4;
+    const m0 = v => esc(cur) + f0(v), m2 = v => esc(cur) + f2(v), sm = t => ' <small>（' + esc(t) + '）</small>';
+    const L = [
+      ['產品', c => esc(c.prod.name)],
+      ['保費繳付期', c => esc(c.t.term)],
+      ['繳費安排', c => esc(xPay(c))],
+      ['保費金額', c => m0(c.P)],
+      ['基本回贈／保費折扣', c => m0(c.baseAmt) + sm(c.base + c.unit)],
+      ['配搭指定產品額外優惠', c => m0(c.extAmt) + sm(c.ext + c.unit)],
+      ['其他優惠', c => m0(c.otherAmt)],
+      ['電子保費現金券', c => m0(c.couponAmt)],
+      ['預繳優惠利息', c => c.pre ? m0(c.pre.tot) + sm('年利率 ' + c.pre.rate + '%') : m0(0)],
+      ['總優惠金額', c => m0(c.totDed), 'tot'],
+      ['總優惠百分比', c => c.pctTxt, 'tot'],
+      ['總原保費（包括保費徵費）', c => m2(c.totOrig)],
+      ['實繳總額', c => m2(c.totNet), 'pay'],
+      ['投保時一次性支付（保費）', c => c.pre ? m0(c.pre.upfront) : '—']
+    ];
+    for (let a = 0; a < plans.length; a += N) {
+      const idx = plans.slice(a, a + N).map((_, k) => a + k);
+      const ttl = '方案對比' + (plans.length > N ? '（第 ' + (a + 1) + (idx.length > 1 ? '–' + (a + idx.length) : '') + ' 個方案）' : '');
+      B.push(pSec(ttl) + '<table class="pp-t"><thead><tr><th style="width:230px">項目</th>' + idx.map(i => '<th>' + esc(plans[i].name || '方案' + (i + 1)) + '</th>').join('') + '</tr></thead><tbody>' +
+        L.map((q, k) => '<tr class="' + (q[2] === 'tot' ? 'tot' : k % 2 ? 'z' : '') + '"><td class="h">' + q[0] + '</td>' +
+          idx.map(i => '<td class="' + (q[2] === 'tot' ? 'g' : q[2] === 'pay' ? 'p' : '') + '">' + q[1](cs[i]) + '</td>').join('') + '</tr>').join('') + '</tbody></table>' +
+        (cs.some(c => c.lifelong) ? '<div class="pp-note">＊ 終身或每年續保的計劃，總原保費及實繳總額按首5年計算。</div>' : ''));
+    }
+    return B;
+  }
+
+  // 自動分頁：逐塊量度實際高度，放不下就換頁（每塊內容不會被切開）
+  function pFlow(blocks, ls) {
+    const m = document.createElement('div');
+    m.className = 'pm' + (ls ? ' ls' : '');
+    $('pdfWrap').appendChild(m);
+    const CAP = ls ? 615 : 945, pages = [];
+    let acc = [], used = 0;
+    blocks.forEach(b => {
+      const html = '<div class="pb">' + b + '</div>';
+      m.innerHTML = html;
+      const h = m.firstChild.offsetHeight;
+      if (acc.length && used + h > CAP) { pages.push(acc.join('')); acc = []; used = 0; }
+      acc.push(html); used += h;
+    });
+    if (acc.length) pages.push(acc.join(''));
+    m.remove();
     return pages;
   }
-  async function readSheet(file){
-    await loadScript(XLSX_URL);
-    const wb = XLSX.read(await file.arrayBuffer(), {type:'array'});
-    return wb.SheetNames.map(n=> XLSX.utils.sheet_to_json(wb.Sheets[n], {header:1, raw:false, defval:''})
-      .map(r=> r.map(c=>String(c).trim()).filter(Boolean)));
-  }
-  const readText = t => t.split('\f').map(p=> p.replace(/\r/g,'').split('\n').map(l=> l.trim().split(/\s+/).filter(Boolean)));
 
-  function tok(t){
-    const m = t.match(/^(\d{1,3})[歲岁]$/); if(m) return {age:+m[1]};
-    if(!/^\(?-?(US|HK)?\$?[\d,]*\.?\d+\)?$/i.test(t)) return null;
-    if(/^\(|-/.test(t)) return {skip:true};
-    const v = parseFloat(t.replace(/[^0-9.]/g,''));
-    if(/^\d{1,3}$/.test(t) && v>=1 && v<=120) return {small:v};
-    return {v};
-  }
-  function prep(tokens){
-    const t = []; tokens.forEach(s=>{ if(isAgeWord(s) && t.length) t[t.length-1] += '歲'; else t.push(s); });
-    const r = {smalls:[], age:null, nums:[], bad:0};
-    t.forEach(s=>{ const k = tok(s);
-      if(!k) r.bad++; else if(k.age) r.age = k.age; else if(k.small) r.smalls.push(k.small); else if(!k.skip) r.nums.push(k.v); });
-    return r;
-  }
-  const isCand = r => r.bad<=1 && (r.age!=null || r.smalls.length) && r.nums.length;
+  const pPage = (p, n, N) => '<div class="pp' + (p.ls ? ' ls' : '') + '"><div class="pp-head"><div class="pp-hl"><div class="pp-eye">保費優惠方案 · PREMIUM OFFER</div><div class="pp-title">' + esc(p.title) + '</div>' +
+    (p.sub ? '<div class="pp-subt">' + esc(p.sub) + '</div>' : '') + '</div><div class="pp-date"><small>製表日期</small><b>' + xToday() + '</b><small>貨幣：' + esc((CUR_NAME[cur] || cur) + '（' + cur + '）') + '</small></div></div>' +
+    '<div class="pp-gold"></div><div class="pp-body">' + p.body + '</div><div class="pp-foot"><span>＊' + DISCLAIMER + '<br>優惠規則：' + esc(verTxt()) + '</span><span>第 ' + n + ' / ' + N + ' 頁</span></div></div>';
 
-  function analyze(r, P, simple){
-    const n = r.nums, tri = [];
-    for(let i=0;i<n.length;i++) for(let j=i+1;j<n.length;j++) for(let k=0;k<n.length;k++)
-      if(k!==i && k!==j && Math.abs(n[i]+n[j]-n[k])<=1) tri.push({a:n[i], b:n[j], t:n[k]});
-    let out;
-    if(tri.length){
-      const minT = Math.min(...tri.map(x=>x.t));
-      let c = tri.filter(x=>x.t===minT);
-      const noP = c.filter(x=>x.a!==P && x.b!==P);
-      if(noP.length) c = noP;
-      const {a,b,t} = c[0];
-      let g = null;
-      if(a===0 || b===0) g = Math.max(a,b);
-      else{
-        const others = tri.filter(x=>x.t>minT);
-        const sa = others.some(x=>x.a===a||x.b===a), sb = others.some(x=>x.a===b||x.b===b);
-        if(sa!==sb) g = sa ? b : a;
-      }
-      out = {e:t, g, pair:[a,b]};
-    } else if(simple && n.length>=1 && n.length<=2){
-      out = {e:Math.max(...n), g:n.length===2 ? Math.min(...n) : null};
-    } else return null;
-    if(r.smalls.length>=2){ out.year = Math.min(r.smalls[0],r.smalls[1]); out.ageAt = Math.max(r.smalls[0],r.smalls[1]); }
-    else if(r.smalls.length===1) out.year = r.smalls[0];
-    else out.ageAt = r.age;
-    return out;
-  }
-  function build(cands, simple){
-    const cnt = new Map();
-    cands.forEach(r=> new Set(r.nums).forEach(v=>{ if(v) cnt.set(v,(cnt.get(v)||0)+1); }));
-    let P = null, best = 0; cnt.forEach((c,v)=>{ if(c>best){ best=c; P=v; } });
-    if(best < cands.length/2) P = null;
-    return {rows:cands.map(r=>analyze(r,P,simple)).filter(Boolean), P};
-  }
-  function bestChunks(run){
-    let best = [];
-    for(let k=5;k<=14;k++){
-      if(run.length%k) continue;
-      const cs = []; for(let i=0;i<run.length;i+=k) cs.push(prep(run.slice(i,i+k)));
-      const ok = cs.filter(r=> (r.age!=null||r.smalls.length) && analyze(r,null,false));
-      if(ok.length>=cs.length*0.8 && ok.length>best.length) best = ok;
-    }
-    return best;
-  }
-  function streamCands(pages){
-    const out = [];
-    pages.forEach(p=>{
-      let run = []; const flush = ()=>{ if(run.length>=10) out.push(...bestChunks(run)); run = []; };
-      p.flat().forEach(s=>{ (tok(s) || isAgeWord(s)) ? run.push(s) : flush(); }); flush();
-    });
-    return out;
-  }
-  function extract(pages, isPdf){
-    const texts = pages.map(p=>p.map(l=>l.join(' ')).join('\n')), text = texts.join('\n');
-    const lineCands = skip => { const c = [];
-      pages.forEach((p,i)=>{ if(skip && SKIP.test(texts[i])) return; p.forEach(l=>{ const r = prep(l); if(isCand(r)) c.push(r); }); });
-      return c; };
-    let b = build(lineCands(isPdf), !isPdf);
-    if(b.rows.length<3 && isPdf) b = build(lineCands(false), false);
-    if(b.rows.length<3){ const s = build(streamCands(pages), false); if(s.rows.length>b.rows.length) b = s; }
-
-    const cnt = {}; b.rows.forEach(r=>{ if(r.year && r.ageAt){ const d = r.ageAt-r.year; cnt[d] = (cnt[d]||0)+1; } });
-    let issue = Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x])[0]; issue = issue!=null ? +issue : null;
-    if(issue==null){ const m = text.match(/年[齡龄][:：]?\s*(\d{1,3})/); if(m) issue = +m[1]; }
-
-    const map = new Map(); let skipped = 0;
-    b.rows.forEach(r=>{
-      let y = r.year;
-      if(!y){ if(issue==null){ skipped++; return; } y = r.ageAt-issue; }
-      if(y>=1 && !map.has(y)) map.set(y, r);
-    });
-    const ys = [...map.keys()].sort((x,y)=>x-y);
-    const fix = order => { let last = null; order.forEach(y=>{ const r = map.get(y);
-      if(r.g==null && r.pair && last!=null) r.g = Math.abs(r.pair[0]-last)<=Math.abs(r.pair[1]-last) ? r.pair[0] : r.pair[1];
-      if(r.g!=null) last = r.g; }); };
-    fix(ys); fix([...ys].reverse());
-    return {map, P:b.P, text, skipped, years:ys};
+  // 把所有頁面放進 #pdfWrap，再開啟瀏覽器列印視窗（網頁標題暫時改成檔案名稱，列印後還原）
+  function printPdf(html, title) {
+    const wrap = $('pdfWrap'), old = document.title, ua = navigator.userAgent;
+    // Safari／iPhone 不支援直向橫向混合，橫向頁改為縮小放在直向頁
+    wrap.className = (/iP(hone|ad|od)/.test(ua) || (/Safari/.test(ua) && !/Chrome|Chromium|Android/.test(ua))) ? 'fit' : '';
+    wrap.innerHTML = html;
+    document.title = title;
+    const back = () => { document.title = old; window.removeEventListener('afterprint', back); };
+    window.addEventListener('afterprint', back);
+    setTimeout(() => window.print(), 150);
   }
 
-  async function handleFile(file){
-    if(!file) return;
-    const st = $('exStatus'); st.className = 'status'; st.textContent = '⏳ 正在讀取 '+file.name+' …';
-    try{
-      const ext = file.name.split('.').pop().toLowerCase();
-      const isPdf = ext==='pdf' || file.type==='application/pdf';
-      const pages = isPdf ? await readPdf(file) : /^(xlsx|xls|csv)$/.test(ext) ? await readSheet(file) : readText(await file.text());
-      const res = extract(pages, isPdf);
-      if(!res.map.size) throw new Error('找不到現金價值表。如屬掃描版（圖片）PDF 或版面特殊，請在下方手動輸入或從 Excel 貼上。');
-
-      const limit = Math.max(1, Math.round(num($('exLimit').value)||10));
-      const maxY = Math.min(limit, res.years[res.years.length-1]);
-      tbody.innerHTML = '';
-      let filled = 0;
-      for(let y=1;y<=maxY;y++){ const r = res.map.get(y); if(r) filled++; addRow(r ? r.g : null, r ? r.e : null); }
-
-      let msg = '✅ 已從「'+file.name+'」找到 '+res.map.size+' 個保單年度（第 '+res.years[0]+' 至 '+res.years[res.years.length-1]+' 年），已填入 '+filled+' 個年度（至第 '+maxY+' 年）。';
-      if($('exSet').checked){
-        const m = res.text.match(/[繕缮][發发][時时]之退保[發发][還还]金[額额][:：]?\s*\$?\s*([\d,]+)/);
-        const sv0 = m ? num(m[1]) : (res.map.get(1) ? res.map.get(1).e : null);
-        if(res.P){ $('premium').value = fmtIn(res.P); msg += '\n・總保費設定為 '+fmtIn(res.P); }
-        if(sv0){ $('sv0').value = fmtIn(sv0); msg += '\n・首日退保價值設定為 '+fmtIn(sv0); }
-      }
-      const cm = res.text.match(/保[單单][貨货][幣币][:：]?\s*(美元|港元|港[幣币])/);
-      if(cm){ const fc = cm[1]==='美元' ? 'USD' : 'HKD';
-        if(fc!==cur){ setCur(fc); msg += '\n・檔案貨幣為'+(fc==='USD'?'美元':'港元')+'，已自動切換貨幣（其他已輸入的金額未經換算）。'; } }
-      if(res.skipped) msg += '\n・有 '+res.skipped+' 行以年齡標示而未能換算為保單年度，已略過。';
-      msg += '\n請在第二步與建議書原文核對數字，然後於第三步填寫融資安排。';
-      st.textContent = msg;
-      $('drop').classList.add('done');
-      $('dropIco').textContent = '✅';
-      $('dropTitle').textContent = '已載入：'+file.name+'（點擊或拖放可重新上載）';
-      update();
-    }catch(err){
-      st.className = 'status err';
-      st.textContent = '⚠️ '+(err && err.name==='PasswordException' ? '此 PDF 設有密碼保護，請先解除密碼再上載。' : (err && err.message) || '讀取檔案失敗');
-    }
-  }
-  const drop = $('drop');
-  drop.addEventListener('click', ()=> $('file').click());
-  $('file').addEventListener('change', e=>{ handleFile(e.target.files[0]); e.target.value = ''; });
-  ['dragenter','dragover'].forEach(n=> drop.addEventListener(n, e=>{ e.preventDefault(); drop.classList.add('over'); }));
-  ['dragleave','drop'].forEach(n=> drop.addEventListener(n, e=>{ e.preventDefault(); drop.classList.remove('over'); }));
-  drop.addEventListener('drop', e=> handleFile(e.dataTransfer.files[0]));
-
-  /* ---------- 計算 ---------- */
-  function irr(cf){
-    const f = r => cf.reduce((s,c,i)=> s + c/Math.pow(1+r,i), 0);
-    let lo=-0.9999, hi=10, flo=f(lo), fhi=f(hi);
-    if(!isFinite(flo) || !isFinite(fhi) || flo*fhi>0) return null;
-    for(let i=0;i<200;i++){
-      const mid=(lo+hi)/2, fm=f(mid);
-      if(flo*fm<=0){ hi=mid; } else { lo=mid; flo=fm; }
-    }
-    return (lo+hi)/2;
-  }
-  function base(){
-    const pIn=num($('premium').value), sIn=num($('sv0').value), lIn=num($('ltv').value);
-    const ready = pIn!=null && sIn!=null && lIn!=null;
-    const premium=pIn||0, sv0=sIn||0, ltv=(lIn||0)/100;
-    const loan = sv0*ltv, self = premium-loan, once=num($('onceFee').value)||0;
-    const rebPct = (num($('rebate').value)||0)/100, rebate = premium*rebPct;
-    return {ready, premium, sv0, ltv, loan, self, rebPct, rebate, once, first:self-rebate+once,
-      fee:(num($('annualFee').value)||0)/100, div:(num($('div').value)??100)/100,
-      rates:['r1','r2','r3'].map(id=>{ const n=num($(id).value); return n==null ? null : n/100; })};
-  }
-  function calc(b, r, rows){
-    const pay = b.loan*(r+b.fee);
-    return rows.map((row,i)=>{
-      const n=i+1;
-      if(row.e==null && row.g==null) return {n, empty:true};
-      const total = row.e ?? row.g, g = row.g ?? total;
-      const sv = g+(total-g)*b.div;
-      const interest = pay*n;
-      const remain = sv-b.loan-interest;
-      const net = remain-b.first;
-      const cf=[-b.first]; for(let k=1;k<n;k++) cf.push(-pay); cf.push(sv-b.loan-pay);
-      return {n, sv, interest, remain, net, roi: b.first>0? net/b.first : null, irr: b.first>0? irr(cf):null, cf};
-    });
-  }
-
-  /* ---------- 輸出 ---------- */
-  const MSG1 = '請先在第 1 部分填寫總保費、首日退保價值及借貸成數';
-  const MSG2 = '請先在第 1 部分上載建議書或填寫逐年現金價值';
-  const MSG3 = '請先在第 1 部分填寫此情境的貸款利率';
-  const MSG4 = '請先在第 1 部分填寫最少一個貸款利率情境';
-
-  function update(){
-    const b = base(), rows = getRows();
-    const names = ['A','B','C'].map((l,i)=>'情境 '+l+'・'+(b.rates[i]==null ? '未填寫' : (b.rates[i]*100).toFixed(2)+'%'));
-    const dot = i => '<i class="dot d'+i+'"></i>';
-    const show = v => b.ready ? money(v) : '—';
-    document.querySelectorAll('.cs').forEach(e=> e.textContent = sym());
-    $('rebateAmt').textContent = b.premium>0 && b.rebPct>0 ? '優惠金額：'+money(b.rebate) : '';
-    $('kLoan').textContent = show(b.loan);
-    $('kSelf').textContent = show(b.self);
-    $('kRebate').textContent = show(b.rebate);
-    $('kNetPay').textContent = show(b.first);
-    $('kLev').textContent = b.ready && b.first>0 ? (b.premium/b.first).toFixed(2)+'x' : '—';
-    const bank = $('bank').value.trim();
-    $('bankLabel').textContent = bank ? '貸款銀行：'+bank : '';
-
-    const all = b.rates.map(r=> b.ready && r!=null ? calc(b,r,rows).filter(x=>!x.empty) : []);
-    const years = rows.map((r,i)=> r.e==null && r.g==null ? null : i+1).filter(y=>y!=null);
-
-    if(!b.ready || !years.length){
-      $('cmpTable').innerHTML = '<tbody><tr><td class="hint">'+(b.ready ? MSG2 : MSG1)+'</td></tr></tbody>';
-    } else {
-      let c = '<thead><tr><th>利率情境</th><th>年利息</th><th>月利息</th>'+years.map(y=>'<th class="y">第'+y+'年淨收益</th>').join('')+'</tr></thead><tbody>';
-      b.rates.forEach((r,i)=>{
-        const head = '<tr class="'+(i===scenario?'sel':'')+'"><td><b>'+dot(i)+esc(names[i])+'</b></td>';
-        if(r==null){ c += head+'<td>—</td><td>—</td>'+years.map(()=>'<td>—</td>').join('')+'</tr>'; return; }
-        const pay=b.loan*(r+b.fee);
-        c += head+'<td>'+money(pay)+'</td><td>'+money(pay/12)+'</td>'+
-          all[i].map(x=>'<td class="'+cls(x.net)+'">'+money(x.net)+'<span class="sub">'+pct(x.roi)+'</span></td>').join('')+'</tr>';
+  $('pdf').addEventListener('click', () => {
+    if (!plans.length) { alert('請先新增方案。'); return; }
+    if (!plans.some(p => num(p.prem) > 0)) { alert('請先輸入保費金額。'); return; }
+    try {
+      const P = [];
+      if (plans.length > 1) pFlow(pCmpBlocks(), true).forEach(body => P.push({ ls: true, title: '保費優惠方案對比', sub: '共 ' + plans.length + ' 個方案', body }));
+      plans.forEach((p, i) => {
+        const c = calc(p);
+        pFlow(pPlanBlocks(p, c), false).forEach(body => P.push({ title: p.name || '方案' + (i + 1), sub: c.prod.name + '（' + c.t.term + '）', body }));
       });
-      $('cmpTable').innerHTML = c+'</tbody>';
-    }
-
-    $('scSeg').innerHTML = names.map((s,i)=>'<button class="'+(i===scenario?'on':'')+'" data-i="'+i+'">'+dot(i)+esc(s)+'</button>').join('');
-
-    const rate = b.rates[scenario], hasRate = b.ready && rate!=null;
-    const valid = all[scenario], pay = hasRate ? b.loan*(rate+b.fee) : null;
-    const be = valid.find(r=>r.net>=0), last = valid[valid.length-1];
-    const hint = !b.ready ? MSG1 : rate==null ? MSG3 : MSG2;
-    $('rYear').textContent = money(pay);
-    $('rMonth').textContent = pay==null ? '—' : money(pay/12);
-    $('rBE').textContent = be ? '第 '+be.n+' 年' : (valid.length?'未回本':'—');
-
-    document.querySelector('#resTable tbody').innerHTML = valid.length ? valid.map(r=>
-      '<tr class="'+(r===be?'be':'')+'"><td>'+r.n+(r===be?'<span class="badge">回本</span>':'')+'</td><td>'+money(r.sv)+'</td><td>'+money(b.loan)+'</td><td>'+money(r.interest)+'</td><td>'+money(r.remain)+
-      '</td><td class="'+cls(r.net)+'">'+money(r.net)+'</td><td class="'+cls(r.roi)+'">'+pct(r.roi)+'</td><td class="'+cls(r.irr)+'">'+pct(r.irr)+'</td></tr>'
-    ).join('') : '<tr><td colspan="8" class="hint">'+hint+'</td></tr>';
-
-    if(!valid.length){
-      $('cfTable').innerHTML = '<tbody><tr><td class="hint">'+hint+'</td></tr></tbody>';
-    } else {
-      let h = '<thead><tr><th>現金流／退保年</th>'+valid.map(r=>'<th>第'+r.n+'年</th>').join('')+'</tr></thead><tbody>';
-      for(let y=0;y<=last.n;y++){
-        h += '<tr><td>'+(y===0?'第0年（實付）':'第'+y+'年')+'</td>'+valid.map(r=>{
-          const v = r.cf[y]; return v===undefined? '<td></td>' : '<td class="'+(v>=0?'pos':'')+'">'+money(v)+'</td>';
-        }).join('')+'</tr>';
-      }
-      h += '<tr><td><b>淨收益</b></td>'+valid.map(r=>'<td class="'+cls(r.net)+'">'+money(r.net)+'</td>').join('')+'</tr></tbody>';
-      $('cfTable').innerHTML = h;
-    }
-  }
-
-  /* ---------- 客戶報告（PDF） ---------- */
-  const COL = ['#0a8f5b','#c47f22','#d6453d'], TINT = ['#e6f4ee','#fbefd9','#fbe9e7'], LET = ['A','B','C'];
-  const sq = c => '<svg width="10" height="10" style="vertical-align:-1px;margin-right:5px"><rect width="10" height="10" rx="2" fill="'+c+'"/></svg>';
-
-  function buildReport(){
-    const rp = $('report'), b = base(), rows = getRows();
-    const ys = rows.map((r,i)=> r.e==null && r.g==null ? null : i+1).filter(y=>y!=null);
-    const sc = b.rates.map((r,i)=> r==null ? null : i).filter(i=>i!=null);
-    const err = !b.ready ? MSG1 : !ys.length ? MSG2 : !sc.length ? MSG4 : '';
-    if(err) return err;
-
-    const S = sc.map(i=>{
-      const list = calc(b, b.rates[i], rows).filter(x=>!x.empty);
-      return {i, rate:b.rates[i], pay:b.loan*(b.rates[i]+b.fee), list, by:new Map(list.map(x=>[x.n,x])),
-        be:list.find(x=>x.net>=0), name:'情境 '+LET[i]+'（年利率 '+(b.rates[i]*100).toFixed(2)+'%）'};
-    });
-    const d = new Date(), date = d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日';
-    const bank = $('bank').value.trim();
-    const lev = b.first>0 ? (b.premium/b.first).toFixed(2) : null;
-
-    let h = '<div class="rp-head"><div><div class="rp-t">保費融資方案摘要</div><div class="rp-s">PREMIUM FINANCING SUMMARY</div></div><div class="rp-meta">'+
-      (bank ? '貸款銀行：'+esc(bank)+'<br>' : '')+'報告日期：'+date+'<br>貨幣：'+(cur==='HKD'?'港元':'美元')+'</div></div>';
-
-    h += '<div class="rp-h">一、方案概覽</div><p class="rp-p">本方案以銀行貸款支付部分保費。您實際支付 <b>'+money(b.first)+'</b>，即可持有總保費 <b>'+money(b.premium)+'</b> 的保單'+
-      (lev ? '（約 '+lev+' 倍槓桿）' : '')+'。'+(b.rebate>0 ? '當中已扣除保費回贈優惠 <b>'+money(b.rebate)+'</b>（總保費的 '+pct(b.rebPct,1)+'）。' : '')+
-      '貸款期間每年只須支付利息，退保時以保單現金價值償還貸款本金。</p>';
-    if(b.premium>0){
-      const parts = [['銀行貸款',b.loan,'#141a2e'],['保費回贈',b.rebate,'#e8a33d'],['您的出資',b.self-b.rebate,'#0a8f5b']];
-      const tot = parts.reduce((s,p)=>s+Math.max(0,p[1]),0) || 1; let x = 0;
-      h += '<svg viewBox="0 0 1000 36" style="width:100%;height:auto;display:block;border-radius:6px">'+parts.map(p=>{
-        const w = Math.max(0,p[1])/tot*1000, s = '<rect x="'+x.toFixed(1)+'" y="0" width="'+w.toFixed(1)+'" height="36" fill="'+p[2]+'"/>'; x += w; return s; }).join('')+'</svg>'+
-        '<div class="rp-leg">'+parts.map(p=>'<span>'+sq(p[2])+p[0]+' <b>'+money(p[1])+'</b>（佔總保費 '+pct(p[1]/b.premium,1)+'）</span>').join('')+'</div>';
-    }
-    h += '<div class="rp-kpis">'+
-      '<div class="rp-k"><small>總保費</small><b>'+money(b.premium)+'</b></div>'+
-      '<div class="rp-k"><small>貸款總額（成數 '+pct(b.ltv,0)+'）</small><b>'+money(b.loan)+'</b></div>'+
-      '<div class="rp-k"><small>自付總額</small><b>'+money(b.self)+'</b></div>'+
-      '<div class="rp-k"><small>保費回贈'+(b.rebPct>0 ? '（'+pct(b.rebPct,1)+'）' : '')+'</small><b>'+money(b.rebate)+'</b></div>'+
-      '<div class="rp-k hl"><small>實付總額</small><b>'+money(b.first)+'</b></div></div>'+
-      '<p class="rp-n">貸款總額 = 首日退保價值 '+money(b.sv0)+' × 借貸成數；實付總額 = 自付總額 − 保費回贈'+(b.once>0 ? ' + 一次性手續費 '+money(b.once) : '')+'。</p>';
-
-    h += '<div class="rp-h">二、每年利息支出</div><div class="rp-rates">'+S.map(s=>
-      '<div class="rp-r" style="--c:'+COL[s.i]+'"><span class="nm">'+s.name+'</span><b>每年 '+money(s.pay)+'</b><small>即每月約 '+money(s.pay/12)+'</small></div>').join('')+'</div>'+
-      '<p class="rp-n">貸款利率一般為浮動利率，以上為假設情境'+(b.fee>0 ? '，利息已包括每年手續費 '+pct(b.fee)+'（按貸款額計算）' : '')+'。</p>';
-
-    const lastY = ys[ys.length-1];
-    h += '<div class="rp-avoid"><div class="rp-h">三、逐年明細（假設於該年度退保）</div><div class="rp-rates">'+S.map(s=>{
-      const x = s.by.get(lastY);
-      return '<div class="rp-r" style="--c:'+COL[s.i]+'"><span class="nm">'+s.name+'</span>'+
-        '<div class="rp-kv"><span>最早回本年度</span><b>'+(s.be ? '第 '+s.be.n+' 年' : '未回本')+'</b></div>'+
-        '<div class="rp-kv"><span>第 '+lastY+' 年淨收益</span><b class="'+cls(x.net)+'">'+money(x.net)+'</b></div>'+
-        '<div class="rp-kv"><span>第 '+lastY+' 年 IRR</span><b class="'+cls(x.irr)+'">'+pct(x.irr)+'</b></div></div>'; }).join('')+'</div></div>';
-
-    h += '<div class="rp-tw"><table class="rp-dt"><thead><tr><th rowspan="2" class="hd">保單年度</th><th rowspan="2" class="hd">預期總現金價值</th>'+
-      S.map(s=>'<th colspan="2" class="sc" style="background:'+COL[s.i]+'">情境 '+LET[s.i]+'・'+(s.rate*100).toFixed(2)+'%</th>').join('')+'</tr><tr>'+
-      S.map(s=>'<th class="gl" style="background:'+TINT[s.i]+'">淨收益</th><th style="background:'+TINT[s.i]+'">IRR</th>').join('')+'</tr></thead><tbody>'+
-      ys.map(y=>'<tr><td class="yr">第 '+y+' 年</td><td>'+money(S[0].by.get(y).sv)+'</td>'+S.map(s=>{
-        const x = s.by.get(y), z = s.be && s.be.n===y ? ' bez' : '';
-        return '<td class="gl '+cls(x.net)+z+'">'+money(x.net)+'</td><td class="'+cls(x.irr)+z+'">'+pct(x.irr)+'</td>'; }).join('')+'</tr>').join('')+
-      '</tbody></table></div>'+
-      '<p class="rp-n"><span class="rp-key"></span>綠色底色 = 該情境最早回本的年度（以已填寫年份計算）。淨收益 = 退保所得 − 償還貸款本金 − 累計利息 − 實付總額。IRR（內部回報率）= 按實付總額及每年利息支出計算的年化回報率。</p>';
-
-    h += '<div class="rp-avoid"><div class="rp-h">四、重要事項及風險</div><ul>'+
-      '<li><b>現金價值並非保證：</b>預期總現金價值包括非保證紅利，實際金額可能較高或較低。本報告以分紅實現率 '+pct(b.div,0)+' 計算。</li>'+
-      '<li><b>利率風險：</b>貸款利率可能隨市場上升，令利息支出增加、淨收益減少，甚至出現虧損。以上利率情境僅為假設。</li>'+
-      '<li><b>提早退保風險：</b>保單早年的退保價值可能低於已繳保費，提早退保可能蒙受損失。</li>'+
-      '<li><b>貸款條款：</b>保單一般須抵押予銀行。如保單價值下跌或銀行調整條款，銀行可能要求提前還款或追加抵押品。</li>'+
-      '<li><b>匯率風險：</b>如保單貨幣與貸款貨幣或您的收入貨幣不同，須承擔匯率波動的風險。</li>'+
-      '<li><b>計算假設：</b>貸款期間只償還利息，退保時一次過清還本金；保費回贈及各項費用以實際安排為準。</li></ul>'+
-      '<div class="rp-foot">本報告只供參考，並不構成任何保險、投資或借貸的要約或建議。所有數字均為估算，利率、現金價值、紅利及回贈並非保證，一切以保險公司及銀行的正式文件為準。</div></div>';
-
-    rp.innerHTML = h;
-    localize(rp);                                   // 報告語言跟隨目前所選的繁體／簡體
-    return '';
-  }
-
-  $('exportPdf').onclick = ()=>{
-    let err;
-    try{ err = buildReport(); }
-    catch(e){ $('rpStatus').textContent = '⚠️ 產生報告時出現錯誤：'+((e && e.message) || e); return; }
-    $('rpStatus').textContent = err ? '⚠️ '+err+'，然後再匯出報告。' : '';
-    if(err) return;
-    const d = new Date();
-    // 列印畫面以網頁標題作為 PDF 預設檔名（同樣跟隨繁／簡）
-    document.title = loc('保費融資方案摘要')+'_'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-    document.body.classList.add('rpmode');
-    window.scrollTo(0,0);
-  };
-  $('rpPrint').onclick = ()=>{ window.scrollTo(0,0); setTimeout(()=> window.print(), 200); };
-  $('rpBack').onclick = ()=>{
-    document.body.classList.remove('rpmode');
-    document.title = loc(BASE_TITLE);
-    $('exportPdf').scrollIntoView({block:'center'});
-  };
-
-  /* ---------- 事件 ---------- */
-  $('langSeg').addEventListener('click', e=>{ const t = e.target.closest('button'); if(t && t.dataset.lang !== lang) setLang(t.dataset.lang); });
-  $('scSeg').addEventListener('click', e=>{ const t = e.target.closest('button'); if(t){ scenario=+t.dataset.i; update(); }});
-  $('curSeg').addEventListener('click', e=>{
-    const c = e.target.dataset.cur; if(!c || c===cur) return;
-    const fx = num($('fx').value)||7.8, k = c==='USD' ? 1/fx : fx;
-    document.querySelectorAll('input.money').forEach(i=>{ const n=num(i.value); if(n!=null) i.value=fmtIn(n*k); });
-    setCur(c);
-    update();
-  });
-  document.addEventListener('input', e=>{ if(e.target.tagName==='INPUT' && e.target.type!=='file') update(); });
-  document.addEventListener('focusout', e=>{
-    if(e.target.classList && e.target.classList.contains('money')){ const n=num(e.target.value); e.target.value = fmtIn(n); }
+      const fn = (plans.length === 1 ? '保費優惠方案_' + (plans[0].name || '方案1') : '保費優惠方案（' + plans.length + ' 個方案）').replace(/[\\/:*?"<>|]/g, '_');
+      printPdf(P.map((p, k) => pPage(p, k + 1, P.length)).join(''), fn);
+    } catch (e) { alert('匯出失敗：' + e.message); }
   });
 
-  for(let i=0;i<INIT_ROWS;i++) addRow();
-  update();
-  let saved = 'tc';
-  try{ saved = localStorage.getItem('pf_lang') || 'tc'; }catch(e){}
-  setLang(saved);
+  // ---------- 啟動 ----------
+  // 自動讀取同一資料夾的 rebate.json（保費回贈）、prepay.json（預繳優惠）及 coupon.json（電子保費現金券）；每期只需更換這些檔案
+  async function loadFiles() {
+    const get = async name => {
+      let r;
+      try { r = await fetch(name + '?t=' + Date.now(), { cache: 'no-store' }); } catch (e) { return {}; }
+      if (!r.ok) return {};
+      try { return { data: await r.json() }; } catch (e) { return { bad: true }; }
+    };
+    const res = await Promise.all([get('rebate.json'), get('prepay.json'), get('coupon.json')]);
+    const errs = [];
+    const use = (name, x, key, ok) => {
+      if (x.bad) { errs.push(name + ' 格式有錯（可能貼漏或多了符號）'); return; }
+      if (!x.data) return;
+      try {
+        if (!ok(x.data)) throw new Error('內容與檔名不對應');
+        setRules(mergeRules(R, x.data), '');
+        SRC[key] = name;
+        if (key === 'rebate' && x.data.coupon) SRC.coupon = name;
+      } catch (e) { errs.push(name + '：' + e.message); }
+    };
+    use('rebate.json', res[0], 'rebate', isRebateFile);
+    use('prepay.json', res[1], 'prepay', isPrepayFile);
+    use('coupon.json', res[2], 'coupon', isCouponFile);
+    renderHead();
+    if (errs.length) {
+      const m = $('loadMsg');
+      m.textContent = '⚠️ ' + errs.join('；') + '。該部分目前使用內置的舊規則，請先修正檔案，暫勿用作報價。';
+      m.style.display = 'block';
+    }
+  }
+  renderHead(); renderPlans();
+  loadFiles();
   </script>
   </body>
   </html>
