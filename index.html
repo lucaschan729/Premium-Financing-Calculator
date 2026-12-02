@@ -11,10 +11,11 @@
       --pos:#0a8f5b; --neg:#d6453d; --soft:#f6f8fc;
     }
     *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
     body{font-family:-apple-system,"PingFang HK","PingFang SC","Microsoft JhengHei","Microsoft YaHei","Noto Sans TC","Noto Sans SC",sans-serif;background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
 
     /* ---------- 頁首 ---------- */
-    header{position:relative;overflow:hidden;background:linear-gradient(135deg,#0c1322 0%,#161d33 55%,#2a3252 100%);color:#fff;padding:24px 20px 104px}
+    header{position:relative;overflow:hidden;background:linear-gradient(135deg,#0c1322 0%,#161d33 55%,#2a3252 100%);color:#fff;padding:24px 20px 96px}
     header::before{content:"";position:absolute;right:-200px;top:-300px;width:560px;height:560px;border-radius:50%;background:rgba(232,163,61,.10);border:90px solid rgba(232,163,61,.17);pointer-events:none}
     header::after{content:"";position:absolute;left:-150px;bottom:-270px;width:460px;height:460px;border-radius:50%;background:rgba(255,255,255,.05);pointer-events:none}
     header .inner,main{max-width:1180px;margin:0 auto}
@@ -27,8 +28,8 @@
     .eyebrow{font-size:12px;letter-spacing:5px;color:#f2c25c;font-weight:500;margin-bottom:8px}
     header h1{font-size:40px;letter-spacing:2px;font-weight:800;line-height:1.25}
     header h1 em{font-style:normal;color:var(--gold)}
-    .lead{margin-top:14px;max-width:660px;font-size:15.5px;line-height:1.75;color:#c6ccdb}
-    main{padding:0 16px 40px;margin-top:-64px;position:relative;z-index:2}
+    main{padding:0 16px 100px;margin-top:-64px;position:relative;z-index:2}
+    section{scroll-margin-top:14px}
 
     /* ---------- 卡片 ---------- */
     .card{background:var(--card);border-radius:22px;border:1px solid #e6e9f2;box-shadow:0 1px 2px rgba(20,26,46,.04),0 12px 32px rgba(20,26,46,.08);padding:28px;margin-bottom:22px}
@@ -40,11 +41,10 @@
     .chip:empty{display:none}
 
     /* ---------- 步驟 ---------- */
-    .step{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:30px 0 14px;padding-top:22px;border-top:1px dashed var(--line)}
+    .step{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:34px 0 16px;padding-top:26px;border-top:2px dashed #c3cbdc}
     .step.first{margin-top:0;padding-top:0;border-top:0}
     .step .tag{font-size:11.5px;font-weight:700;letter-spacing:1px;color:var(--gold2);background:var(--navy);padding:3px 11px;border-radius:99px}
     .step b{font-size:15.5px;color:var(--navy)}
-    .step small{font-size:12.5px;color:var(--muted)}
     .step .fx,.step .seg{margin-left:auto}
     .step .seg+.fx{margin-left:0}
 
@@ -56,6 +56,7 @@
     .seg button.on{background:var(--navy);color:#fff;box-shadow:0 2px 8px rgba(20,26,46,.28)}
     .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
     label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:500}
+    .def{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:var(--gold-d);background:#fdefd3;padding:1px 8px;border-radius:99px;vertical-align:1px}
     input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:11px;font-size:15px;color:var(--text);background:#fff;font-variant-numeric:tabular-nums;font-family:inherit;transition:border-color .15s,box-shadow .15s}
     input::placeholder{color:#b3bccb;font-weight:400;font-size:13px}
     input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,163,61,.22)}
@@ -72,8 +73,17 @@
     .calc:empty{display:none}
     .fx{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
     .fx input{width:76px;padding:7px 9px;text-align:center}
-    .rate{border-radius:14px;padding:14px;background:var(--soft);border:1px solid var(--line);border-top:3px solid var(--c)}
-    .rate label{color:var(--c);font-weight:700}
+
+    /* ---------- 第三步 ---------- */
+    .panel{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:18px 18px 20px;margin-bottom:16px}
+    .panel h3{margin-top:0}
+    .panel .kpis{margin-top:0}
+    .panel .kpi:not(.hl){background:#fff}
+    .rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+    .rate{border-radius:14px;padding:14px 16px 16px;background:#fff;border:1px solid var(--line);border-top:4px solid var(--c);box-shadow:0 2px 8px rgba(20,26,46,.05)}
+    .rh{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--c);font-size:14px;margin-bottom:10px}
+    .rh em{font-style:normal;margin-left:auto;font-size:12px;background:var(--c);color:#fff;padding:2px 11px;border-radius:99px}
+    .rate .in input{font-size:20px;text-align:center;font-weight:700;padding:11px 8px}
     .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0}
     .d0{background:#0a8f5b}.d1{background:#e8a33d}.d2{background:#d6453d}
 
@@ -93,7 +103,6 @@
     .drop .ico{font-size:30px;display:block;margin-bottom:4px}
     .drop.done .ico{font-size:22px}
     .drop b{color:var(--navy);font-size:15px;display:block}
-    .drop small{color:var(--muted);font-size:12px}
     .exopts{display:flex;flex-wrap:wrap;gap:18px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:12px}
     .exopts label{display:flex;align-items:center;gap:6px;margin:0;cursor:pointer}
     .exopts input[type=text]{width:60px;padding:6px 8px;text-align:center}
@@ -108,33 +117,40 @@
     .split h3 .btn{margin-left:auto;padding:5px 12px;font-size:12px}
 
     /* ---------- 表格 ---------- */
-    .scroll{overflow:auto;border:1px solid var(--line);border-radius:14px}
+    .scroll{overflow:auto;border:1px solid #d5dbea;border-radius:14px;box-shadow:0 2px 8px rgba(20,26,46,.05)}
     table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
-    th,td{padding:10px 14px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+    th,td{padding:11px 14px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;background:#fff}
     tbody tr:last-child td{border-bottom:0}
-    th{background:#f0f3f9;color:var(--navy);font-weight:700;font-size:13px}
+    th{background:var(--navy);color:#fff;font-weight:700;font-size:13px;letter-spacing:.5px;border-bottom:0}
+    th.y{background:var(--gold);color:#1a1f33}
     .scroll thead th{position:sticky;top:0;z-index:2}
-    th:first-child,td:first-child{text-align:center}
-    th.y{background:#fdefd3;color:#7a5312}
-    tbody tr:hover td{background:#fafbfd}
-    .stick td:first-child{position:sticky;left:0;z-index:1;background:#fff;border-right:1px solid var(--line)}
-    .stick thead th:first-child{left:0;z-index:3;border-right:1px solid var(--line)}
-    .stick tbody tr:hover td:first-child{background:#fafbfd}
-    .stick tr.sel td{background:#fff8ec}
-    .stick tr.be td{background:#eefaf4}
-    #cmpTable td:first-child{text-align:left}
+    tbody tr:nth-child(even) td{background:#f4f7fc}
+    tbody tr:hover td{background:#fff3dc}
+    .stick td:first-child{position:sticky;left:0;z-index:1;background:#e9eef7;font-weight:700;color:var(--navy);border-right:1px solid #d5dbea}
+    .stick thead th:first-child{left:0;z-index:3;border-right:1px solid rgba(255,255,255,.18)}
+    .stick tbody tr:hover td:first-child{background:#ffe6b8}
+
+    /* 利率情境比較表：獨立配色，不受下方情境按鍵影響，不使用斑馬紋 */
+    #cmpTable tbody tr td{background:#fff}
+    #cmpTable tbody tr:hover td{background:#fff8e8}
+    #cmpTable tr.s0 td:first-child{background:#dff3e8;color:#0a8f5b}
+    #cmpTable tr.s1 td:first-child{background:#fbefd9;color:#a8680f}
+    #cmpTable tr.s2 td:first-child{background:#fbe3e0;color:#c13a32}
     #cmpTable td:first-child b{display:inline-flex;align-items:center;gap:8px}
-    .stick td.hint,#cmpTable td.hint{text-align:center;color:#9aa5b8;padding:28px;border-right:0;position:static}
+
+    .stick tr.be td{background:#dff3e8}
+    .stick tr.be td:first-child{background:#c9ebd9;box-shadow:inset 4px 0 0 var(--pos)}
+    .stick td.hint,#cmpTable td.hint{text-align:center;color:#9aa5b8;padding:28px;border-right:0;position:static;background:#fff;font-weight:500}
     #svTable td{padding:3px 6px}
-    #svTable td:first-child{color:var(--muted);font-weight:600}
-    #svTable input{border:1px solid transparent;text-align:right;padding:7px 8px;background:transparent}
-    #svTable input:hover{border-color:var(--line)}
+    #svTable td:first-child{color:var(--muted);font-weight:700;background:#e9eef7}
+    #svTable input{border:1px solid transparent;text-align:center;padding:7px 8px;background:transparent}
+    #svTable input:hover{border-color:#cfd6e6}
     #svTable input:focus{background:#fff;border-color:var(--gold)}
-    .badge{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--pos);padding:1px 7px;border-radius:99px;margin-left:6px;vertical-align:middle}
+    .badge{display:inline-block;font-size:11.5px;font-weight:700;color:#fff;background:var(--pos);padding:2px 10px;border-radius:99px}
+    .okt{font-size:12px;font-weight:600;color:var(--pos)}
+    .mut{font-size:12px;color:#9aa5b8}
     .btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer;color:var(--navy);font-weight:600;transition:.15s;font-family:inherit}
     .btn:hover{border-color:var(--gold);color:var(--gold-d);background:#fff8ec}
-    .btn.primary{background:linear-gradient(135deg,#eeae48,#d18a2a);color:#1a1f33;border:0;padding:13px 26px;font-size:15px;font-weight:700;border-radius:12px;box-shadow:0 6px 16px rgba(196,127,34,.35)}
-    .btn.primary:hover{filter:brightness(1.06);color:#1a1f33;transform:translateY(-1px)}
     .btn.gold{background:var(--gold);color:#1a1f33;border-color:var(--gold);padding:10px 22px;font-size:14px;font-weight:700}
     .btn.gold:hover{background:#f0b558;color:#1a1f33}
     .note{font-size:12.5px;color:var(--muted)}
@@ -147,9 +163,19 @@
     .disc{font-size:12.5px;color:var(--muted);line-height:1.9}
     footer{text-align:center;color:var(--muted);font-size:12px;padding:6px 0 30px}
 
+    /* ---------- 快捷列 ---------- */
+    .fnav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:50;display:flex;gap:4px;padding:6px;background:rgba(20,26,46,.93);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:99px;box-shadow:0 10px 30px rgba(20,26,46,.35);max-width:calc(100% - 16px);overflow-x:auto}
+    .fnav button{border:0;background:transparent;color:#e3e8f4;font-size:13.5px;font-weight:600;padding:9px 15px;border-radius:99px;cursor:pointer;white-space:nowrap;font-family:inherit;transition:.15s}
+    .fnav button:hover{background:rgba(255,255,255,.14);color:#fff}
+    .fnav button.ex{background:var(--gold);color:#1a1f33}
+    .fnav button.ex:hover{background:#f0b558}
+    .fnav .sep{width:1px;background:rgba(255,255,255,.2);margin:4px 2px}
+    #toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%) translateY(10px);z-index:60;background:#8a2a25;color:#fff;padding:10px 18px;border-radius:12px;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:.25s;max-width:calc(100% - 24px);text-align:center}
+    #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
     /* ---------- 客戶報告（預覽模式：body.rpmode） ---------- */
     #report,#rpBar{display:none}
-    body.rpmode>header,body.rpmode>main{display:none}
+    body.rpmode>header,body.rpmode>main,body.rpmode .fnav,body.rpmode #toast{display:none}
     body.rpmode #rpBar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;position:sticky;top:0;z-index:10;background:var(--navy);padding:10px 16px}
     #rpBar span{font-size:12.5px;color:#c6ccdb}
     body.rpmode #report{display:block;background:#fff;max-width:820px;margin:18px auto 40px;padding:36px 40px;border-radius:6px;box-shadow:0 8px 24px rgba(20,26,46,.12);overflow:hidden}
@@ -180,7 +206,7 @@
     #report .rp-tw{overflow-x:auto}
     #report table{border-collapse:collapse;font-size:8.5pt}
     #report th,#report td{padding:4px 6px;border-bottom:1px solid var(--line)}
-    #report th{font-size:8pt;border-bottom:1.5px solid var(--navy)}
+    #report th{font-size:8pt;border-bottom:1.5px solid var(--navy);background:#f0f3f9;color:var(--navy);letter-spacing:0}
     #report tr{break-inside:avoid}
     #report tbody tr:hover td{background:transparent}
     #report .rp-dt{margin-top:10px;border:1px solid var(--line)}
@@ -203,14 +229,14 @@
       .split .grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
     }
     @media(max-width:600px){
-      header{padding:18px 18px 92px}
+      header{padding:18px 18px 84px}
       header h1{font-size:30px;letter-spacing:1px}
       .eyebrow{font-size:10.5px;letter-spacing:4px}
-      .lead{font-size:14px}
       .lang button{padding:6px 14px;font-size:13px}
       .card{padding:18px;border-radius:18px}.step .seg{margin-left:0}
       .grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
       .kpi b{font-size:17px}th,td{padding:8px 10px}
+      .fnav button{padding:8px 11px;font-size:12.5px}
     }
     @media screen and (max-width:700px){
       body.rpmode #report{padding:20px 16px;margin:10px 8px 30px}
@@ -219,7 +245,7 @@
     @page{size:A4;margin:0}
     @media print{
       html,body{background:#fff;height:auto!important;overflow:visible!important}
-      #rpBar,body.rpmode #rpBar{display:none!important;position:static!important}
+      #rpBar,body.rpmode #rpBar,.fnav,#toast{display:none!important;position:static!important}
       body.rpmode #report{max-width:none;margin:0;padding:14mm 12mm 12mm;border-radius:0;box-shadow:none;overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact}
       #report .rp-tw{overflow:visible}
     }
@@ -236,23 +262,20 @@
       </div>
       <div class="eyebrow noi18n">PREMIUM FINANCING CALCULATOR</div>
       <h1>保費融資<em>計算器</em></h1>
-      <p class="lead">上載保單建議書（繁體或簡體），自動讀取總保費及逐年現金價值，一次比較低、中、高三個利率情境的回報，並匯出客戶報告。</p>
     </div>
   </header>
 
   <main>
     <!-- 1 保單、現金價值與融資設定 -->
-    <section class="card">
+    <section class="card" id="sec1">
       <h2><span class="num">1</span>保單與融資設定</h2>
 
       <div class="step first">
         <span class="tag">第一步</span><b>上載保單建議書</b>
-        <small>選填・自動填寫總保費、首日退保價值及逐年現金價值；亦可略過，直接在下方手動輸入</small>
       </div>
       <div class="drop" id="drop">
         <span class="ico" id="dropIco">📄</span>
         <b id="dropTitle">點擊此處選擇檔案，或直接將檔案拖放至此</b>
-        <small>支援 PDF / Excel / CSV / TXT（繁體或簡體建議書均可）・ 檔案只會在您的裝置內解析，不會上傳</small>
         <input type="file" id="file" accept=".pdf,.xlsx,.xls,.csv,.txt" hidden>
       </div>
       <div class="exopts">
@@ -276,7 +299,7 @@
             <div><label>總保費</label><div class="in"><span class="pre cs">US$</span><input id="premium" class="money" inputmode="decimal" placeholder="請輸入"></div></div>
             <div><label>首日退保價值</label><div class="in"><span class="pre cs">US$</span><input id="sv0" class="money" inputmode="decimal" placeholder="請輸入"></div></div>
             <div><label>保費回贈（總保費）</label><div class="in"><input id="rebate" inputmode="decimal" placeholder="留空 = 沒有回贈"><span class="suf">%</span></div><span class="calc" id="rebateAmt"></span></div>
-            <div><label>分紅實現率</label><div class="in"><input id="div" inputmode="decimal" placeholder="留空 = 100%"><span class="suf">%</span></div></div>
+            <div><label>分紅實現率<span class="def">預設 100%</span></label><div class="in"><input id="div" value="100" inputmode="decimal" placeholder="預設 100%"><span class="suf">%</span></div></div>
           </div>
         </div>
         <div>
@@ -287,42 +310,52 @@
               <tbody></tbody>
             </table>
           </div>
-          <p class="note" style="margin-top:8px">可直接輸入，或從 Excel 複製多行後貼上；只需填寫需要分析的年份。</p>
         </div>
       </div>
 
       <div class="step">
         <span class="tag">第三步</span><b>融資安排及利率情境</b>
       </div>
-      <div class="grid">
-        <div><label>貸款銀行</label><input id="bank" placeholder="選填"></div>
-        <div><label>借貸成數 LTV</label><div class="in"><input id="ltv" inputmode="decimal" placeholder="請輸入"><span class="suf">%</span></div></div>
-        <div><label>每年手續費（貸款額）</label><div class="in"><input id="annualFee" inputmode="decimal" placeholder="留空 = 無"><span class="suf">%</span></div></div>
-        <div><label>一次性手續費</label><div class="in"><span class="pre cs">US$</span><input id="onceFee" class="money" inputmode="decimal" placeholder="留空 = 無"></div></div>
-      </div>
-      <div class="grid" style="margin-top:16px">
-        <div class="rate" style="--c:#0a8f5b"><label>情境 A・低</label><div class="in"><input id="r1" inputmode="decimal" placeholder="請輸入"><span class="suf">%</span></div></div>
-        <div class="rate" style="--c:#c47f22"><label>情境 B・中</label><div class="in"><input id="r2" inputmode="decimal" placeholder="請輸入"><span class="suf">%</span></div></div>
-        <div class="rate" style="--c:#d6453d"><label>情境 C・高</label><div class="in"><input id="r3" inputmode="decimal" placeholder="請輸入"><span class="suf">%</span></div></div>
+
+      <div class="panel">
+        <h3>融資條件</h3>
+        <div class="grid">
+          <div><label>貸款銀行</label><input id="bank" placeholder="選填"></div>
+          <div><label>借貸成數 LTV</label><div class="in"><input id="ltv" inputmode="decimal" placeholder="請輸入"><span class="suf">%</span></div></div>
+          <div><label>每年手續費（貸款額）</label><div class="in"><input id="annualFee" inputmode="decimal" placeholder="留空 = 無"><span class="suf">%</span></div></div>
+          <div><label>一次性手續費</label><div class="in"><span class="pre cs">US$</span><input id="onceFee" class="money" inputmode="decimal" placeholder="留空 = 無"></div></div>
+        </div>
       </div>
 
-      <div class="kpis">
-        <div class="kpi"><small>貸款總額</small><b id="kLoan">—</b></div>
-        <div class="kpi"><small>自付總額</small><b id="kSelf">—</b></div>
-        <div class="kpi"><small>保費回贈（優惠金額）</small><b id="kRebate">—</b></div>
-        <div class="kpi hl"><small>實付總額</small><b id="kNetPay">—</b></div>
-        <div class="kpi"><small>槓桿（總保費 ÷ 實付）</small><b id="kLev">—</b></div>
+      <div class="panel">
+        <h3>貸款利率情境（年利率）</h3>
+        <div class="rates">
+          <div class="rate" style="--c:#0a8f5b"><div class="rh"><i class="dot d0"></i>情境 A<em>低</em></div><div class="in"><input id="r1" inputmode="decimal" placeholder="請輸入"><span class="suf">%</span></div></div>
+          <div class="rate" style="--c:#c47f22"><div class="rh"><i class="dot d1"></i>情境 B<em>中</em></div><div class="in"><input id="r2" inputmode="decimal" placeholder="請輸入"><span class="suf">%</span></div></div>
+          <div class="rate" style="--c:#d6453d"><div class="rh"><i class="dot d2"></i>情境 C<em>高</em></div><div class="in"><input id="r3" inputmode="decimal" placeholder="請輸入"><span class="suf">%</span></div></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:0">
+        <h3>融資摘要</h3>
+        <div class="kpis">
+          <div class="kpi"><small>貸款總額</small><b id="kLoan">—</b></div>
+          <div class="kpi"><small>自付總額</small><b id="kSelf">—</b></div>
+          <div class="kpi"><small>保費回贈（優惠金額）</small><b id="kRebate">—</b></div>
+          <div class="kpi hl"><small>實付總額</small><b id="kNetPay">—</b></div>
+          <div class="kpi hl"><small>槓桿（總保費 ÷ 實付）</small><b id="kLev">—</b></div>
+        </div>
       </div>
     </section>
 
     <!-- 2 利率比較 -->
-    <section class="card">
+    <section class="card" id="sec2">
       <h2><span class="num">2</span>利率情境比較<span class="chip" id="bankLabel"></span></h2>
       <div class="scroll stick"><table id="cmpTable"></table></div>
     </section>
 
     <!-- 3 明細 -->
-    <section class="card">
+    <section class="card" id="sec3">
       <h2><span class="num">3</span>每年回報明細</h2>
       <div class="toolbar">
         <div class="seg" id="scSeg"></div>
@@ -335,7 +368,7 @@
       <div class="scroll stick" style="max-height:560px">
         <table id="resTable">
           <thead><tr>
-            <th>保單年度</th><th>總現金價值</th><th>貸款總額</th><th>貸款總利息</th><th>還款後剩餘現金價值</th><th class="y">淨收益</th><th class="y">淨收益%</th><th>IRR</th>
+            <th>保單年度</th><th>總現金價值</th><th>貸款總額</th><th>貸款總利息</th><th>還款後剩餘現金價值</th><th class="y">淨收益</th><th class="y">淨收益%</th><th>IRR</th><th>回本狀態</th>
           </tr></thead>
           <tbody></tbody>
         </table>
@@ -344,16 +377,6 @@
         <summary>展開逐年現金流明細（每欄 = 於該年退保）</summary>
         <div class="scroll stick" style="max-height:560px"><table id="cfTable"></table></div>
       </details>
-    </section>
-
-    <!-- 4 匯出 -->
-    <section class="card">
-      <h2><span class="num">4</span>匯出客戶報告</h2>
-      <div class="toolbar" style="margin:0">
-        <button class="btn primary" id="exportPdf">預覽及匯出 PDF 報告</button>
-        <span class="note">按下後會先顯示報告預覽，確認內容後再按「列印 / 儲存為 PDF」。報告語言與頁面右上角所選的繁體／簡體一致。</span>
-      </div>
-      <div class="status err" id="rpStatus" style="margin:14px 0 0"></div>
     </section>
 
     <section class="card">
@@ -368,6 +391,16 @@
     </section>
     <footer>保費融資計算器 · 所有計算及檔案解析均在您的瀏覽器內完成，不會上傳任何資料</footer>
   </main>
+
+  <!-- 快捷列 -->
+  <nav class="fnav" id="fnav">
+    <button data-go="sec1" title="Alt+1">① 保單設定</button>
+    <button data-go="sec2" title="Alt+2">② 利率比較</button>
+    <button data-go="sec3" title="Alt+3">③ 回報明細</button>
+    <span class="sep"></span>
+    <button class="ex" id="exportPdf" title="Alt+4">📄 匯出 PDF</button>
+  </nav>
+  <div id="toast"></div>
 
   <!-- 報告預覽 -->
   <div id="rpBar">
@@ -384,7 +417,6 @@
   let cur = 'USD', scenario = 0, lang = 'tc';
 
   /* ---------- 繁簡轉換 ---------- */
-  // 先換用語，再逐字轉換
   const PHRASES = [['檔案','文件'],['上載','上传'],['匯出','导出'],['匯入','导入'],['列印','打印'],['儲存','保存'],
     ['網絡','网络'],['連線','连接'],['程式庫','程序库'],['裝置','设备'],['支援','支持'],['貼上','粘贴'],['設定','设置'],['一次過','一次性']];
   const T2S = {};
@@ -418,7 +450,6 @@
       el.setAttribute('placeholder', loc(el.dataset.ph));
     });
   }
-  // 自動轉換其後動態產生的文字（表格、提示、報告等）
   const mo = new MutationObserver(ms=>{
     if(lang !== 'sc') return;
     mo.disconnect();
@@ -445,6 +476,9 @@
   const cls = v => v == null ? '' : v >= 0 ? 'pos' : 'neg';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   function setCur(c){ cur = c; [...$('curSeg').children].forEach(b=>b.classList.toggle('on', b.dataset.cur===c)); }
+
+  let tt;
+  function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(()=>t.classList.remove('show'), 4500); }
 
   /* ---------- 現金價值表 ---------- */
   const tbody = document.querySelector('#svTable tbody');
@@ -722,7 +756,7 @@
     } else {
       let c = '<thead><tr><th>利率情境</th><th>年利息</th><th>月利息</th>'+years.map(y=>'<th class="y">第'+y+'年淨收益</th>').join('')+'</tr></thead><tbody>';
       b.rates.forEach((r,i)=>{
-        const head = '<tr class="'+(i===scenario?'sel':'')+'"><td><b>'+dot(i)+esc(names[i])+'</b></td>';
+        const head = '<tr class="s'+i+'"><td><b>'+dot(i)+esc(names[i])+'</b></td>';
         if(r==null){ c += head+'<td>—</td><td>—</td>'+years.map(()=>'<td>—</td>').join('')+'</tr>'; return; }
         const pay=b.loan*(r+b.fee);
         c += head+'<td>'+money(pay)+'</td><td>'+money(pay/12)+'</td>'+
@@ -741,10 +775,11 @@
     $('rMonth').textContent = pay==null ? '—' : money(pay/12);
     $('rBE').textContent = be ? '第 '+be.n+' 年' : (valid.length?'未回本':'—');
 
-    document.querySelector('#resTable tbody').innerHTML = valid.length ? valid.map(r=>
-      '<tr class="'+(r===be?'be':'')+'"><td>'+r.n+(r===be?'<span class="badge">回本</span>':'')+'</td><td>'+money(r.sv)+'</td><td>'+money(b.loan)+'</td><td>'+money(r.interest)+'</td><td>'+money(r.remain)+
-      '</td><td class="'+cls(r.net)+'">'+money(r.net)+'</td><td class="'+cls(r.roi)+'">'+pct(r.roi)+'</td><td class="'+cls(r.irr)+'">'+pct(r.irr)+'</td></tr>'
-    ).join('') : '<tr><td colspan="8" class="hint">'+hint+'</td></tr>';
+    document.querySelector('#resTable tbody').innerHTML = valid.length ? valid.map(r=>{
+      const st = r===be ? '<span class="badge">✔ 首次回本</span>' : r.net>=0 ? '<span class="okt">已回本</span>' : '<span class="mut">未回本</span>';
+      return '<tr class="'+(r===be?'be':'')+'"><td>'+r.n+'</td><td>'+money(r.sv)+'</td><td>'+money(b.loan)+'</td><td>'+money(r.interest)+'</td><td>'+money(r.remain)+
+      '</td><td class="'+cls(r.net)+'">'+money(r.net)+'</td><td class="'+cls(r.roi)+'">'+pct(r.roi)+'</td><td class="'+cls(r.irr)+'">'+pct(r.irr)+'</td><td>'+st+'</td></tr>';
+    }).join('') : '<tr><td colspan="9" class="hint">'+hint+'</td></tr>';
 
     if(!valid.length){
       $('cfTable').innerHTML = '<tbody><tr><td class="hint">'+hint+'</td></tr></tbody>';
@@ -832,28 +867,39 @@
       '<div class="rp-foot">本報告只供參考，並不構成任何保險、投資或借貸的要約或建議。所有數字均為估算，利率、現金價值、紅利及回贈並非保證，一切以保險公司及銀行的正式文件為準。</div></div>';
 
     rp.innerHTML = h;
-    localize(rp);                                   // 報告語言跟隨目前所選的繁體／簡體
+    localize(rp);
     return '';
   }
 
-  $('exportPdf').onclick = ()=>{
+  function doPdf(){
     let err;
     try{ err = buildReport(); }
-    catch(e){ $('rpStatus').textContent = '⚠️ 產生報告時出現錯誤：'+((e && e.message) || e); return; }
-    $('rpStatus').textContent = err ? '⚠️ '+err+'，然後再匯出報告。' : '';
-    if(err) return;
+    catch(e){ toast('⚠️ 產生報告時出現錯誤：'+((e && e.message) || e)); return; }
+    if(err){ toast('⚠️ '+loc(err)+'，然後再匯出報告。'); return; }
     const d = new Date();
-    // 列印畫面以網頁標題作為 PDF 預設檔名（同樣跟隨繁／簡）
     document.title = loc('保費融資方案摘要')+'_'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
     document.body.classList.add('rpmode');
     window.scrollTo(0,0);
-  };
+  }
+  $('exportPdf').onclick = doPdf;
   $('rpPrint').onclick = ()=>{ window.scrollTo(0,0); setTimeout(()=> window.print(), 200); };
   $('rpBack').onclick = ()=>{
     document.body.classList.remove('rpmode');
     document.title = loc(BASE_TITLE);
-    $('exportPdf').scrollIntoView({block:'center'});
+    $('sec3').scrollIntoView({block:'start'});
   };
+
+  /* ---------- 快捷列 ---------- */
+  $('fnav').addEventListener('click', e=>{
+    const t = e.target.closest('button[data-go]'); if(!t) return;
+    $(t.dataset.go).scrollIntoView({behavior:'smooth', block:'start'});
+  });
+  document.addEventListener('keydown', e=>{
+    if(!e.altKey || document.body.classList.contains('rpmode')) return;
+    const k = {Digit1:()=>$('sec1').scrollIntoView({behavior:'smooth'}), Digit2:()=>$('sec2').scrollIntoView({behavior:'smooth'}),
+      Digit3:()=>$('sec3').scrollIntoView({behavior:'smooth'}), Digit4:doPdf}[e.code];
+    if(k){ e.preventDefault(); k(); }
+  });
 
   /* ---------- 事件 ---------- */
   $('langSeg').addEventListener('click', e=>{ const t = e.target.closest('button'); if(t && t.dataset.lang !== lang) setLang(t.dataset.lang); });
