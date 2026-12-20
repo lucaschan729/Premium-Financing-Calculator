@@ -16,6 +16,7 @@
       --serif:"Noto Serif TC","Songti TC","STSong",Georgia,serif;
       --sans:"Inter",-apple-system,"PingFang HK","PingFang SC","Microsoft JhengHei","Microsoft YaHei","Noto Sans TC",sans-serif;
       --shadow:0 1px 2px rgba(14,24,40,.04),0 20px 44px -26px rgba(14,24,40,.28);
+      --hero-band:40px; --hero-overlap:76px;
     }
     *{box-sizing:border-box;margin:0;padding:0}
     html{scroll-behavior:smooth}
@@ -27,14 +28,12 @@
     .scroll::-webkit-scrollbar-thumb:hover{background:#BDB4A0}
 
     /* ---------- 頁首 ---------- */
-    header{position:relative;overflow:hidden;color:#fff;padding:22px 20px 104px;
+    header{position:relative;overflow:hidden;color:#fff;padding:22px 20px calc(var(--hero-band) + var(--hero-overlap));
       background:radial-gradient(720px 380px at 92% -14%,rgba(195,154,88,.30),transparent 62%),
                  radial-gradient(520px 320px at 0% 112%,rgba(84,112,178,.22),transparent 62%),
                  linear-gradient(158deg,#0A1322 0%,#101B30 54%,#1A2946 100%)}
     header::before{content:"";position:absolute;right:-150px;top:-250px;width:520px;height:520px;border-radius:50%;
       border:1px solid rgba(230,210,168,.22);box-shadow:0 0 0 56px rgba(230,210,168,.035),0 0 0 118px rgba(230,210,168,.02);pointer-events:none}
-    header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;pointer-events:none;
-      background:linear-gradient(90deg,transparent,rgba(230,210,168,.5) 50%,transparent)}
     header .inner,main{max-width:1160px;margin:0 auto}
     header .inner{position:relative;z-index:1}
     .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}
@@ -52,7 +51,7 @@
     .trust{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;list-style:none}
     .trust li{font-size:11.5px;color:#D8DDE8;padding:5px 13px 5px 11px;border:1px solid rgba(230,210,168,.22);border-radius:99px;background:rgba(255,255,255,.04);display:inline-flex;align-items:center;gap:7px;letter-spacing:.02em}
     .trust li::before{content:"";width:5px;height:5px;border-radius:50%;background:#D4B072;flex-shrink:0}
-    main{padding:0 18px 112px;margin-top:-76px;position:relative;z-index:2}
+    main{padding:0 18px 112px;margin-top:calc(var(--hero-overlap) * -1);position:relative;z-index:2}
     section{scroll-margin-top:16px}
 
     /* ---------- 卡片 ---------- */
@@ -104,7 +103,6 @@
     .panel{background:var(--soft);border:1px solid var(--line2);border-radius:14px;padding:20px 22px 22px;margin-bottom:16px}
     .panel h3{margin-top:0;margin-bottom:14px}
     .panel .kpis{margin-top:0}
-    .panel .kpi:not(.hl){background:#fff}
     .rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
     .rate{border-radius:12px;padding:15px 16px 16px;background:#fff;border:1px solid var(--line);border-top:2px solid var(--c);box-shadow:0 1px 2px rgba(14,24,40,.04)}
     .rh{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--c);font-size:13.5px;letter-spacing:.08em;margin-bottom:11px}
@@ -118,10 +116,9 @@
     .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
     .kpi small{color:var(--muted);font-size:11.5px;letter-spacing:.04em;display:block;margin-bottom:3px}
     .kpi b{font-size:21px;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em;font-weight:600}
-    .kpi.hl{position:relative;overflow:hidden;background:linear-gradient(158deg,#0D1829,#1A2A47);border:1px solid rgba(195,154,88,.3);box-shadow:0 12px 26px -14px rgba(14,24,40,.55)}
-    .kpi.hl::after{content:"";position:absolute;right:-40px;top:-40px;width:104px;height:104px;border-radius:50%;border:1px solid rgba(230,210,168,.2);pointer-events:none}
-    .kpi.hl small{color:#B6C0D3}
-    .kpi.hl b{color:#E3C084}
+    .kpi.is-key{background:#FAF7F0;border-color:rgba(195,154,88,.42);box-shadow:inset 0 2px 0 var(--gold);padding:14px 16px 16px}
+    .kpi.is-key small{color:var(--gold-d);font-weight:600}
+    .kpi.is-key b{font-size:24px;font-weight:700}
 
     /* ---------- 上載 ---------- */
     .drop{border:1px dashed #CFC7B5;border-radius:14px;padding:26px 20px;text-align:center;cursor:pointer;background:var(--soft);margin-bottom:12px;transition:border-color .18s,background .18s,transform .18s}
@@ -279,7 +276,8 @@
       .split .grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
     }
     @media(max-width:600px){
-      header{padding:18px 18px 92px}
+      :root{--hero-band:32px; --hero-overlap:56px}
+      header{padding:18px 18px calc(var(--hero-band) + var(--hero-overlap))}
       header h1{font-size:30px;letter-spacing:.05em}
       .brand .bt{display:none}
       .brand{font-size:9.5px;letter-spacing:.18em}
@@ -409,8 +407,8 @@
           <div class="kpi"><small>貸款總額</small><b id="kLoan">—</b></div>
           <div class="kpi"><small>自付總額</small><b id="kSelf">—</b></div>
           <div class="kpi"><small>保費回贈（優惠金額）</small><b id="kRebate">—</b></div>
-          <div class="kpi hl"><small>實付總額</small><b id="kNetPay">—</b></div>
-          <div class="kpi hl"><small>槓桿（總保費 ÷ 實付）</small><b id="kLev">—</b></div>
+          <div class="kpi is-key"><small>實付總額</small><b id="kNetPay">—</b></div>
+          <div class="kpi"><small>槓桿（總保費 ÷ 實付）</small><b id="kLev">—</b></div>
         </div>
       </div>
     </section>
@@ -428,8 +426,8 @@
         <div class="seg" id="scSeg"></div>
       </div>
       <div class="kpis" style="margin:0 0 18px">
-        <div class="kpi hl"><small>年利息</small><b id="rYear">—</b></div>
-        <div class="kpi hl"><small>月利息</small><b id="rMonth">—</b></div>
+        <div class="kpi is-key"><small>年利息</small><b id="rYear">—</b></div>
+        <div class="kpi"><small>月利息</small><b id="rMonth">—</b></div>
         <div class="kpi"><small>最早回本（已填寫年份中）</small><b id="rBE">—</b></div>
       </div>
       <div class="scroll stick" style="max-height:560px">
