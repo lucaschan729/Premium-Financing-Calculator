@@ -48,7 +48,7 @@
     header h1{font-family:var(--serif);font-size:44px;letter-spacing:.06em;font-weight:700;line-height:1.22}
     header h1 em{font-style:normal;color:#E0BE80}
     header .lede{font-size:14px;color:#B6C0D2;margin-top:12px;letter-spacing:.02em;max-width:600px}
-    .trust{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;list-style:none}
+    .trust{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px;list-style:none}
     .trust li{font-size:11.5px;color:#D8DDE8;padding:5px 13px 5px 11px;border:1px solid rgba(230,210,168,.22);border-radius:99px;background:rgba(255,255,255,.04);display:inline-flex;align-items:center;gap:7px;letter-spacing:.02em}
     .trust li::before{content:"";width:5px;height:5px;border-radius:50%;background:#D4B072;flex-shrink:0}
     main{padding:0 18px 112px;margin-top:calc(var(--hero-overlap) * -1);position:relative;z-index:2}
@@ -116,9 +116,9 @@
     .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
     .kpi small{color:var(--muted);font-size:11.5px;letter-spacing:.04em;display:block;margin-bottom:3px}
     .kpi b{font-size:21px;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em;font-weight:600}
-    .kpi.is-key{background:#FAF7F0;border-color:rgba(195,154,88,.42);box-shadow:inset 0 2px 0 var(--gold);padding:14px 16px 16px}
+    .kpi.is-key{background:#fff;border-color:rgba(195,154,88,.55);box-shadow:inset 0 3px 0 var(--gold);padding:14px 16px 16px}
     .kpi.is-key small{color:var(--gold-d);font-weight:600}
-    .kpi.is-key b{font-size:24px;font-weight:700}
+    .kpi.is-key b{font-size:22px;font-weight:700;letter-spacing:-.02em}
 
     /* ---------- 上載 ---------- */
     .drop{border:1px dashed #CFC7B5;border-radius:14px;padding:26px 20px;text-align:center;cursor:pointer;background:var(--soft);margin-bottom:12px;transition:border-color .18s,background .18s,transform .18s}
@@ -283,7 +283,9 @@
       .brand{font-size:9.5px;letter-spacing:.18em}
       .eyebrow{font-size:9px;letter-spacing:.3em}
       .lede{font-size:12.5px}
-      .trust li{font-size:10.5px;padding:4px 10px}
+      .trust{gap:5px}
+      .trust li{font-size:10.5px;padding:4px 8px}
+      .trust .sm-h{display:none}
       .lang button{padding:6px 14px;font-size:13px}
       main{padding:0 12px 104px}
       .card{padding:20px 18px;border-radius:16px}
@@ -323,9 +325,9 @@
       <h1>保費融資<em>計算器</em></h1>
       <p class="lede">以銀行貸款槓桿放大保單回報，即時比較不同利率情境下的淨收益、最早回本年度與 IRR。</p>
       <ul class="trust">
-        <li>100% 本機計算，資料不上傳</li>
-        <li>支援 PDF / Excel 匯入</li>
-        <li>一鍵匯出客戶報告 PDF</li>
+        <li>100% 本機計算<span class="sm-h">，資料不上傳</span></li>
+        <li><span class="sm-h">支援 </span>PDF / Excel 匯入</li>
+        <li>一鍵客戶報告 PDF</li>
       </ul>
     </div>
   </header>
