@@ -109,7 +109,7 @@
     .rh em{font-style:normal;margin-left:auto;font-size:11px;letter-spacing:.12em;background:color-mix(in srgb,var(--c) 11%,#fff);color:var(--c);padding:2px 9px;border-radius:99px}
     .rate .in input{font-size:20px;text-align:center;font-weight:600;padding:11px 8px;letter-spacing:.01em}
     .dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
-    .d0{background:#117A55}.d1{background:#B07D2E}.d2{background:#BD443A}
+    .d0{background:#117A55}.d1{background:#95692A}.d2{background:#BD443A}
 
     /* ---------- KPI ---------- */
     .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:22px}
@@ -264,6 +264,8 @@
     #report .rp-dt .gl{border-left:1px solid #D9D4C6}
     #report .rp-dt tbody tr:nth-child(even) td{background:#FAF8F3}
     #report .rp-dt tbody tr td.bez{background:#E4F0EA;font-weight:700}
+    #report .rp-dt td.bez.neg{color:#97362E}
+    #report .rp-dt td.bez.pos{color:#0C5E41}
     #report .rp-key{display:inline-block;width:10px;height:10px;border-radius:2px;background:#E4F0EA;border:1px solid #B5D8C7;vertical-align:-1px;margin-right:4px}
     #report .rp-avoid{break-inside:avoid}
     #report ul{margin:0;padding:0;list-style:none}
@@ -400,7 +402,7 @@
         <h3>貸款利率情境（年利率）</h3>
         <div class="rates">
           <div class="rate" style="--c:#117A55"><div class="rh"><i class="dot d0"></i>情境 A<em>低</em></div><div class="in"><input id="r1" inputmode="decimal" placeholder="請輸入"><span class="suf">%</span></div></div>
-          <div class="rate" style="--c:#B07D2E"><div class="rh"><i class="dot d1"></i>情境 B<em>中</em></div><div class="in"><input id="r2" inputmode="decimal" placeholder="請輸入"><span class="suf">%</span></div></div>
+          <div class="rate" style="--c:#95692A"><div class="rh"><i class="dot d1"></i>情境 B<em>中</em></div><div class="in"><input id="r2" inputmode="decimal" placeholder="請輸入"><span class="suf">%</span></div></div>
           <div class="rate" style="--c:#BD443A"><div class="rh"><i class="dot d2"></i>情境 C<em>高</em></div><div class="in"><input id="r3" inputmode="decimal" placeholder="請輸入"><span class="suf">%</span></div></div>
         </div>
       </div>
@@ -875,7 +877,7 @@
   }
 
   /* ---------- 客戶報告（PDF） ---------- */
-  const COL = ['#117A55','#B07D2E','#BD443A'], TINT = ['#E7F2EC','#F7EFDF','#FAEAE7'], LET = ['A','B','C'];
+  const COL = ['#117A55','#95692A','#BD443A'], TINT = ['#E7F2EC','#F7EFDF','#FAEAE7'], LET = ['A','B','C'];
   const sq = c => '<svg width="10" height="10" style="vertical-align:-1px;margin-right:5px"><rect width="10" height="10" rx="2" fill="'+c+'"/></svg>';
 
   function buildReport(){
